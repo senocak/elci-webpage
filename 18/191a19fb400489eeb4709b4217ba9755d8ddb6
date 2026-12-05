@@ -1,0 +1,21 @@
+demo-src/build.mjs
+  s_bdbe767d386da8::t_f8ddebe760c3cd 19-28
+assets/demo/workbench.js
+  s_bdbe767d386da8::t_af0eb8037827d5 250
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "18191a19fb400489eeb4709b4217ba9755d8ddb6",
+  "prompts": {},
+  "sessions": {
+    "s_bdbe767d386da8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23c1e-b0d5-77e1-9589-ab890f4e9fd1",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  }
+}
