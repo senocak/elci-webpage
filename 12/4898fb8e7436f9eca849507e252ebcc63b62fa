@@ -1,0 +1,44 @@
+page.js
+  s_bdbe767d386da8::t_c3c66cbbd49410 2,19-54,78,104,114-116
+translations.js
+  s_bdbe767d386da8::t_c3c66cbbd49410 7,20,49-57,64,77,106-114
+assets/demo/workbench.css
+  s_bdbe767d386da8::t_c3c66cbbd49410 1-2
+index.html
+  s_bdbe767d386da8::t_c3c66cbbd49410 83-84,115-116,240,243-250,398-399
+settings.js
+  s_bdbe767d386da8::t_b030dfb9c7e6d4 2
+  s_bdbe767d386da8::t_c3c66cbbd49410 1
+style.css
+  s_bdbe767d386da8::t_c3c66cbbd49410 830-839
+demo-src/session.js
+  s_bdbe767d386da8::t_5d2780c3491afa 1-15
+demo-src/workbench.jsx
+  s_bdbe767d386da8::t_5d2780c3491afa 1-58
+README.md
+  s_bdbe767d386da8::t_4bc08f26937719 12-23
+  s_bdbe767d386da8::t_b030dfb9c7e6d4 11
+demo-src/build.mjs
+  s_bdbe767d386da8::t_c3c66cbbd49410 3,26-27,34-57,59
+  s_bdbe767d386da8::t_5d2780c3491afa 1-2,4-25,28-33,58,60-65
+assets/demo/workbench.js
+  s_bdbe767d386da8::t_3399db998b0345 1-1466
+elci-demo.html
+  s_bdbe767d386da8::t_d84bd7e4fe5d9a 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "124898fb8e7436f9eca849507e252ebcc63b62fa",
+  "prompts": {},
+  "sessions": {
+    "s_bdbe767d386da8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23c1e-b0d5-77e1-9589-ab890f4e9fd1",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  }
+}
