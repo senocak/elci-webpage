@@ -1,0 +1,48 @@
+.gitignore
+  h_ffee67f75c10e5 1
+README.md
+  s_bdbe767d386da8::t_c8352be2ab271e 1-13
+assets/emblem.svg
+  s_bdbe767d386da8::t_a46eb17b47fab0 1-58
+assets/favicon.svg
+  s_bdbe767d386da8::t_1d48998a084205 1-58
+assets/fonts/fonts.css
+  s_bdbe767d386da8::t_b4d69a3a0394e3 1-35
+assets/fonts/jetbrains-mono-LICENSE.txt
+  s_bdbe767d386da8::t_065842be03178d 1-93
+assets/fonts/plus-jakarta-sans-LICENSE.txt
+  s_bdbe767d386da8::t_d8a7368cc7beb1 1-93
+assets/licenses/lucide.txt
+  s_bdbe767d386da8::t_c69939a4968c61 1-43
+index.html
+  s_bdbe767d386da8::t_9cdfa4c861e2a6 1-417
+page.js
+  s_bdbe767d386da8::t_60de00c3e21e0f 1-57
+settings.js
+  s_bdbe767d386da8::t_e9c3893de1599e 1-2
+style.css
+  s_bdbe767d386da8::t_ffd8525cf97aee 1-782
+translations.js
+  s_bdbe767d386da8::t_6a5b16ea36a9ca 1-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bf3e00425473ccac9cf59714729bcd4a1fc695a5",
+  "prompts": {},
+  "humans": {
+    "h_ffee67f75c10e5": {
+      "author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  },
+  "sessions": {
+    "s_bdbe767d386da8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23c1e-b0d5-77e1-9589-ab890f4e9fd1",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  }
+}
