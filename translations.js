@@ -3,7 +3,6 @@ export const messages = {
     "title": "Elçi — Open-source API client",
     "description": "Send API requests, inspect responses and run tests with Elçi, an open-source API client for the web and desktop.",
     "demo": "Explore the demo",
-    "source": "Source code",
     "launch": "Try the demo",
     "issue": "DEVELOPER TOOLS  /  NO. 001",
     "hero1": "Send a request.",
@@ -54,13 +53,22 @@ export const messages = {
     "sandboxHelp": "Press Send, inspect the JSON response and open Test Results. The sample API runs in your browser. Changes stay in this demo.",
     "sandboxLoading": "Opening the demo…",
     "sandboxError": "The demo did not start. Use Restart demo to try again.",
-    "sandboxFrame": "Interactive Elçi demo workspace"
+    "sandboxFrame": "Interactive Elçi demo workspace",
+    "downloadNav": "Download",
+    "downloadTitle": "Download Elçi.",
+    "downloadIntro": "Get the installer for your operating system from the latest stable release.",
+    "latestRelease": "View latest release on GitHub",
+    "allReleases": "View all releases on GitHub",
+    "releaseLoading": "Checking the latest release…",
+    "releaseMissing": "No stable release is available to download yet.",
+    "assetsMissing": "No installers have been attached to this release yet.",
+    "releaseError": "The file list could not be loaded. Open the release on GitHub to download it.",
+    "releaseVersion": "Latest release"
   },
   "tr": {
     "title": "Elçi — Açık kaynak API istemcisi",
     "description": "Elçi ile API isteklerini gönder, yanıtları incele ve testlerini çalıştır. Web ve masaüstü için açık kaynak API istemcisi.",
     "demo": "Demoyu keşfet",
-    "source": "Kaynak kod",
     "launch": "Demoyu dene",
     "issue": "GELİŞTİRİCİ ARAÇLARI  /  NO. 001",
     "hero1": "İsteği gönder.",
@@ -111,6 +119,16 @@ export const messages = {
     "sandboxHelp": "Gönder’e bas, JSON yanıtını incele ve Test Sonuçları sekmesini aç. Örnek API tarayıcında çalışır; değişiklikler bu demoda kalır.",
     "sandboxLoading": "Demo açılıyor…",
     "sandboxError": "Demo başlatılamadı. Yeniden denemek için Demoyu sıfırla düğmesini kullan.",
-    "sandboxFrame": "Etkileşimli Elçi demo çalışma alanı"
+    "sandboxFrame": "Etkileşimli Elçi demo çalışma alanı",
+    "downloadNav": "İndir",
+    "downloadTitle": "Elçi’yi indir.",
+    "downloadIntro": "İşletim sistemine uygun kurulum dosyasını son kararlı sürümden indir.",
+    "latestRelease": "GitHub’da son sürümü aç",
+    "allReleases": "GitHub’da tüm sürümler",
+    "releaseLoading": "Son sürüm kontrol ediliyor…",
+    "releaseMissing": "Henüz indirilebilir bir kararlı sürüm yayımlanmadı.",
+    "assetsMissing": "Bu sürüme henüz kurulum dosyası eklenmedi.",
+    "releaseError": "Dosya listesi yüklenemedi. İndirmek için GitHub’daki sürüm sayfasını açabilirsin.",
+    "releaseVersion": "Son sürüm"
   }
 }

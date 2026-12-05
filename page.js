@@ -1,3 +1,4 @@
+import { initDownloads } from './downloads.js'
 import { messages } from './translations.js'
 import { demoPage } from './settings.js'
 
@@ -92,6 +93,8 @@ window.addEventListener('storage', event => {
   }
 })
 
+const renderDownloads = initDownloads(() => messages[language])
+
 function renderLanguage() {
   const copy = messages[language]
   document.documentElement.lang = language
@@ -100,6 +103,7 @@ function renderLanguage() {
   document.querySelectorAll('[data-text]').forEach(el => { el.textContent = copy[el.dataset.text] })
   document.querySelectorAll('[data-label]').forEach(el => el.setAttribute('aria-label', copy[el.dataset.label]))
   languageButton.textContent = language === 'tr' ? 'EN' : 'TR'
+  renderDownloads()
   renderTheme()
   demoLabels()
   showScene(sceneIndex)

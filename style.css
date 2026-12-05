@@ -837,3 +837,18 @@ figcaption {
 .demo-stage { margin-top: 16px; overflow: hidden; border: 1px solid var(--board-edge); border-radius: 6px; }
 .demo-stage iframe { display: block; border: 0; width: 100%; height: clamp(550px,78vh,900px); background: var(--surface); }
 @media (max-width:660px) { .demo-stage { margin-inline: -10px; } .demo-stage iframe { height: 72svh; min-height: 495px; } }
+
+.downloads { padding: 0 0 clamp(42px,6vw,80px); scroll-margin-top: 24px; }
+.downloads .section-head { margin-bottom: 18px; }
+.downloads [role=status] { padding-block: 14px; border-block: 1px solid var(--rule); color: var(--muted); font-size: 14px; }
+.release-files { list-style: none; padding: 0; margin: 0; }
+.release-files a { display: grid; grid-template-columns: minmax(60px,1fr) 4fr auto; align-items: center; gap: 14px; padding: 14px 8px; border-bottom: 1px solid var(--rule); }
+.release-files a:hover { background: var(--strip); }
+.release-files a span { font: 12px var(--mono); overflow-wrap: anywhere; }
+.release-files a span:last-child { font-size: 20px; color: var(--blue); }
+.release-link { display: inline-flex; gap: 8px; padding-block: 14px; color: var(--blue); font-size: 13px; font-weight: 700; }
+@media (max-width:660px) {
+  .mast { flex-wrap: wrap; gap: 0 12px; padding-block: 10px; }
+  .mast nav { display: flex; order: 1; width: 100%; justify-content: flex-end; gap: 16px; margin-top: 8px; }
+  .mast nav a { font-size: 12px; }
+}

@@ -55,17 +55,7 @@
         <a href="#demo">
             <span data-text="demo">Demoyu keşfet</span>
         </a>
-        <a href="https://github.com/senocak/Posman">
-            <span data-text="source">Kaynak kod</span>
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 class="lucide lucide-arrow-up-right" aria-hidden="true">
-                <path d="M7 7h10v10">
-                </path>
-                <path d="M7 17 17 7">
-                </path>
-            </svg>
-        </a>
+        <a href="#indir" class="nav-download"><span data-text="downloadNav">İndir</span> <span aria-hidden="true">↓</span></a>
     </nav>
     <div class="head-actions">
         <button type="button" class="theme-toggle" aria-label="Koyu temaya geç" title="Koyu temaya geç">
@@ -378,6 +368,16 @@
             </article>
         </div>
     </section>
+    <section class="downloads wrap" id="indir" aria-labelledby="downloads-title">
+        <div class="eyebrow mono"><i></i>03 / <span data-text="downloadNav">İndir</span></div>
+        <div class="section-head">
+            <h2 id="downloads-title" data-text="downloadTitle">Elçi’yi indir.</h2>
+            <p data-text="downloadIntro">İşletim sistemine uygun kurulum dosyasını son kararlı sürümden indir.</p>
+        </div>
+        <p id="release-status" role="status" hidden></p>
+        <ul class="release-files" id="release-files" hidden></ul>
+        <a class="release-link" href="https://github.com/senocak/elci-webpage/releases/latest"><span data-text="latestRelease">GitHub’da son sürümü aç</span> ↗</a>
+    </section>
     <section class="outro">
         <div class="wrap">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -439,7 +439,7 @@
 </path>
 </svg> <span data-text="openSource">Açık kaynak</span>
 </span>
-    <a href="https://github.com/senocak/elci-webpage/releases">
+    <a href="#indir">
         <span data-text="download">Masaüstü sürümleri</span>
         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
