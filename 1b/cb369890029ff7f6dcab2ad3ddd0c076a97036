@@ -1,0 +1,14 @@
+index.html
+  h_ffee67f75c10e5 3-7,9-18,20-22,24,26-27,29,32-94,97-99,102-107,110-147,151-177,181,183-186,190-202,205-269,272-403,406-430,435-455,458-493,495
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1bcb369890029ff7f6dcab2ad3ddd0c076a97036",
+  "prompts": {},
+  "humans": {
+    "h_ffee67f75c10e5": {
+      "author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  }
+}
