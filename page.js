@@ -5,6 +5,11 @@ const scenes = ['request', 'tests', 'environment']
 const dialog = document.querySelector('.viewer')
 const tabs = [...document.querySelectorAll('.demo-tabs button')]
 const languageButton = document.querySelector('.lang')
+const themeButton = document.querySelector('.theme-toggle')
+const systemTheme = matchMedia('(prefers-color-scheme: dark)')
+const themeKey = 'elci-landing-theme'
+let preferredTheme
+try { preferredTheme = localStorage.getItem(themeKey) } catch { /* Storage is optional. */ }
 let sceneIndex = 0
 let language = 'tr'
 try {
@@ -27,6 +32,29 @@ function showScene(index) {
   document.querySelector('#viewer-title').textContent = copy[key]
 }
 
+function renderTheme() {
+  const theme = preferredTheme === 'light' || preferredTheme === 'dark'
+    ? preferredTheme : (systemTheme.matches ? 'dark' : 'light')
+  document.documentElement.dataset.theme = theme
+  const label = messages[language][theme === 'dark' ? 'switchToLight' : 'switchToDark']
+  themeButton.setAttribute('aria-label', label)
+  themeButton.title = label
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()
+}
+
+themeButton.addEventListener('click', () => {
+  preferredTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+  try { localStorage.setItem(themeKey, preferredTheme) } catch { /* The choice still applies in this tab. */ }
+  renderTheme()
+})
+systemTheme.addEventListener('change', renderTheme)
+window.addEventListener('storage', event => {
+  if (event.key === themeKey || event.key === null) {
+    preferredTheme = event.newValue
+    renderTheme()
+  }
+})
+
 function renderLanguage() {
   const copy = messages[language]
   document.documentElement.lang = language
@@ -35,6 +63,7 @@ function renderLanguage() {
   document.querySelectorAll('[data-text]').forEach(el => { el.textContent = copy[el.dataset.text] })
   document.querySelectorAll('[data-label]').forEach(el => el.setAttribute('aria-label', copy[el.dataset.label]))
   languageButton.textContent = language === 'tr' ? 'EN' : 'TR'
+  renderTheme()
   showScene(sceneIndex)
 }
 

@@ -42,6 +42,8 @@ export const messages = {
     "start": "Ready for your first request?",
     "download": "Desktop releases",
     "lang": "Türkçe",
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme",
     "skip": "Skip to content",
     "brand": "Elçi home",
     "openSource": "Open source"
@@ -89,6 +91,8 @@ export const messages = {
     "start": "İlk isteğin hazır mı?",
     "download": "Masaüstü sürümleri",
     "lang": "English",
+    "switchToDark": "Koyu temaya geç",
+    "switchToLight": "Açık temaya geç",
     "skip": "İçeriğe geç",
     "brand": "Elçi ana sayfası",
     "openSource": "Açık kaynak"

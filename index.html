@@ -3,7 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f7ee" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8f8f1" />
+    <script>
+      // Apply the preference before the stylesheet paints the first frame.
+      (() => {
+        let theme
+        try { theme = localStorage.getItem('elci-landing-theme') } catch { /* Storage is optional. */ }
+        document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
+          ? theme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      })()
+    </script>
     <meta name="description" content="Elçi ile API isteklerini gönder, yanıtları incele ve testlerini çalıştır. Web ve masaüstü için açık kaynak API istemcisi." />
     <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
     <title>Elçi — Açık kaynak API istemcisi</title>
@@ -47,6 +57,10 @@
 </a>
 </nav>
 <div class="head-actions">
+<button type="button" class="theme-toggle" aria-label="Koyu temaya geç" title="Koyu temaya geç">
+  <svg class="moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/></svg>
+  <svg class="sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+</button>
 <button class="lang" aria-label="English" data-label="lang">EN</button>
 <a class="button dark compact" href="http://localhost:5173/" data-launch="">
 <span data-text="launch">Uygulamayı aç</span> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true">
