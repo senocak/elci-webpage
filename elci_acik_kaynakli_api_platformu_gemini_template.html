@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="tr" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>elçi — Açık Kaynaklı API Platformu</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            turkcell: {
+              navy: '#061E5C',
+              deep: '#002B7F',
+              blue: '#0055D4',
+              electric: '#0072CE',
+              cyan: '#00B4F0',
+              aqua: '#0AE4F9',
+              yellow: '#FFD100',
+              yellowHover: '#F5B800',
+              canvas: '#F3F6FB',
+              darkBg: '#071024',
+              darkPanel: '#0D1936',
+              darkElevated: '#132347'
+            }
+          },
+          boxShadow: {
+            'turkcell': '0 4px 20px -2px rgba(6, 30, 92, 0.08)',
+            'yellow-glow': '0 4px 14px 0 rgba(255, 209, 0, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Özel Kaydırma Çubukları */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+
+    /* Değişken Vurgulama Katmanı */
+    .url-input-wrapper {
+      position: relative;
+    }
+    .json-key { color: #0055D4; font-weight: 600; }
+    .dark .json-key { color: #38BDF8; }
+    .json-string { color: #059669; }
+    .dark .json-string { color: #34D399; }
+    .json-number { color: #D97706; }
+    .dark .json-number { color: #FBBF24; }
+    .json-boolean { color: #7C3AED; font-weight: 600; }
+    .dark .json-boolean { color: #C084FC; }
+    .json-null { color: #64748B; font-style: italic; }
+
+    /* Katlanabilir JSON Ağacı */
+    .json-node-toggle {
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .json-node-toggle:hover {
+      background-color: rgba(0, 85, 212, 0.12);
+    }
+    .json-collapsed > .json-children {
+      display: none;
+    }
+    .json-collapsed > .json-header .json-node-toggle {
+      transform: rotate(-90deg);
+    }
+    .json-ellipsis {
+      display: none;
+    }
+    .json-collapsed > .json-header .json-ellipsis {
+      display: inline;
+    }
+
+    /* Sürüklenebilir Bölme Çizgisi */
+    .split-resizer {
+      height: 6px;
+      cursor: row-resize;
+      transition: background-color 0.15s ease;
+      position: relative;
+    }
+    .split-resizer::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 36px;
+      height: 3px;
+      border-radius: 999px;
+      background-color: #CBD5E1;
+      transition: background-color 0.15s ease, width 0.15s ease;
+    }
+    .dark .split-resizer::after {
+      background-color: #334155;
+    }
+    .split-resizer:hover::after,
+    .split-resizer.dragging::after {
+      background-color: #0055D4;
+      width: 56px;
+    }
+
+    /* Animasyonlar */
+    @keyframes pulseSubtle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .animate-pulse-subtle {
+      animation: pulseSubtle 1.8s infinite;
+    }
+  </style>
+</head>
+<body class="bg-turkcell-canvas dark:bg-turkcell-darkBg text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-turkcell-yellow selection:text-turkcell-navy overflow-hidden h-screen flex flex-col">
+
+  <!-- ÜST HEADER BAR -->
+  <header class="h-14 bg-white dark:bg-turkcell-darkPanel border-b border-slate-200/90 dark:border-slate-800 px-3 lg:px-4 flex items-center justify-between gap-3 shrink-0 z-30 shadow-sm">
+    
+    <!-- Sol: elçi Logo & Çalışma Alanı Seçici -->
+    <div class="flex items-center gap-3 min-w-0">
+      <!-- Mobil Menü Butonu -->
+      <button id="mobileSidebarBtn" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Menüyü Aç/Kapat">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <!-- Özel Inline SVG Marka Logosu: elçi -->
+      <a href="#" onclick="resetToWelcome(); return false;" class="flex items-center gap-2.5 group shrink-0" title="elçi — Açık Kaynaklı API Platformu">
+        <svg class="h-9 w-auto transition-transform duration-200 group-hover:scale-[1.02]" viewBox="0 0 250 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="birdNavyCyan" x1="8" y1="12" x2="72" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#061E5C"/>
+              <stop offset="50%" stop-color="#0055D4"/>
+              <stop offset="100%" stop-color="#00B4F0"/>
+            </linearGradient>
+            <linearGradient id="birdGoldAccent" x1="25" y1="14" x2="78" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFD100"/>
+              <stop offset="100%" stop-color="#F59E0B"/>
+            </linearGradient>
+            <linearGradient id="wordmarkGrad" x1="94" y1="20" x2="225" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#061E5C"/>
+              <stop offset="68%" stop-color="#002B7F"/>
+              <stop offset="100%" stop-color="#0072CE"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Ulak Kuşu + Açık Kaynak Ağ Düğümleri (Sol Amblem) -->
+          <g id="elci-messenger-bird">
+            <!-- Sol Ağ Düğüm Çizgileri -->
+            <line x1="12" y1="22" x2="28" y2="28" stroke="#0072CE" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="12" y1="22" x2="10" y2="38" stroke="#00B4F0" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="10" y1="38" x2="25" y2="43" stroke="#0055D4" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="10" y1="38" x2="24" y2="30" stroke="#00B4F0" stroke-width="1.3" stroke-dasharray="2 2"/>
+            <circle cx="12" cy="22" r="3" fill="#00B4F0"/>
+            <circle cx="10" cy="38" r="2.7" fill="#0055D4"/>
+            <circle cx="25" cy="43" r="2" fill="#00B4F0"/>
+
+            <!-- Üst Sarı Ağ Düğümü -->
+            <line x1="34" y1="11" x2="38" y2="23" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="38" y1="23" x2="48" y2="24" stroke="#FFD100" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="34" cy="11" r="2.4" fill="#FFD100"/>
+            <circle cx="38" cy="23" r="2.2" fill="#F59E0B"/>
+
+            <!-- Alt Kuyruk Ağ Düğümleri -->
+            <line x1="20" y1="56" x2="29" y2="62" stroke="#0055D4" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="29" y1="62" x2="22" y2="69" stroke="#061E5C" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="29" y1="62" x2="39" y2="61" stroke="#00B4F0" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="20" cy="56" r="2.2" fill="#F59E0B"/>
+            <circle cx="29" cy="62" r="2.8" fill="#0055D4"/>
+            <circle cx="22" cy="69" r="2.2" fill="#061E5C"/>
+            <circle cx="39" cy="61" r="2.1" fill="#00B4F0"/>
+
+            <!-- Arka Sarı Kanat -->
+            <path d="M39 10C44 21 53 26 62 32C55 29 45 27 38 20C36 16 37 12 39 10Z" fill="url(#birdGoldAccent)"/>
+
+            <!-- Göğüs ve Gaga Altın Sarısı Vurgu -->
+            <path d="M44 54C56 49 66 39 71 29L82 28C77 25 73 24 68 25C62 33 54 45 44 54Z" fill="url(#birdGoldAccent)"/>
+
+            <!-- Kuyruk Sarı Tüyleri -->
+            <path d="M22 48C30 49 38 47 45 43C38 51 30 57 23 64C23 57 25 53 22 48Z" fill="url(#birdGoldAccent)"/>
+            <path d="M35 62C37 56 41 52 46 50C43 55 39 59 35 62Z" fill="#FFD100"/>
+
+            <!-- Ana Lacivert-Turkuaz Kuş Gövdesi ve Kanatlar -->
+            <path d="M16 11C21 25 36 31 54 34C60 30 63 24 60 21C66 22 72 21 76 25C71 26 68 28 66 33C61 45 50 53 36 55C30 58 26 62 22 66C26 57 34 50 43 44C36 42 23 41 16 35C24 37 33 38 41 37C27 33 17 25 16 11Z" fill="url(#birdNavyCyan)"/>
+          </g>
+
+          <!-- Kalın Yuvarlak Küçük Harf Wordmark: "elçi" -->
+          <g id="elci-wordmark-group">
+            <!-- 'e' -->
+            <path fill-rule="evenodd" d="M127 40C127 29.5 119.5 22.5 109 22.5C98.2 22.5 90.5 30.2 90.5 41C90.5 51.8 98.4 59.5 109.5 59.5C116 59.5 121.4 57.1 124.8 53.6C126.2 52.2 126 50 124.3 48.8C122.9 47.7 121 47.9 119.3 49.3C116.7 51.4 113.4 52.6 109.5 52.6C103.5 52.6 99.6 49 99.1 43.8H123.9C125.8 43.8 127 42.4 127 40ZM99.1 37.6C99.8 32.4 103.7 29.1 109 29.1C114.3 29.1 118.1 32.4 118.6 37.6H99.1Z" class="fill-turkcell-navy dark:fill-white"/>
+            <!-- 'l' -->
+            <rect x="133" y="9.5" width="9.8" height="49.5" rx="4.9" class="fill-turkcell-navy dark:fill-white"/>
+            <!-- 'ç' -->
+            <path d="M180.5 32.2C182 30.8 182 28.4 180.3 27C176.7 23.9 172.1 22.3 166.6 22.3C155.8 22.3 148.2 30.1 148.2 41C148.2 51.4 155.1 59 165.2 59.7L164 63.3C166.6 63.1 168.8 64.3 168.8 66.4C168.8 68.5 166.6 70 163.1 70C160.9 70 159.3 69.3 158.1 68.3C156.9 67.4 155.2 67.6 154.3 68.8C153.3 70 153.6 71.7 155 72.6C157.1 74.3 160 75.2 163.6 75.2C170 75.2 174.5 71.6 174.5 66.6C174.5 63.1 172.4 60.4 169 59.6C173.6 59 177.4 57.3 180.3 54.7C182 53.3 182 50.9 180.5 49.4C179.1 48 176.9 48 175.3 49.4C172.9 51.6 170 52.8 166.6 52.8C160.6 52.8 156.8 48 156.8 41C156.8 34 160.6 29.2 166.6 29.2C170 29.2 172.9 30.4 175.3 32.5C176.9 33.9 179.1 33.7 180.5 32.2Z" class="fill-turkcell-navy dark:fill-white"/>
+            <!-- 'i' gövde (Elektrik Mavisi - Turkuaz Gradyan) -->
+            <rect x="187.5" y="23.2" width="10.2" height="35.8" rx="5.1" fill="#0088E8"/>
+            <!-- 'i' noktası: Parlak Turkcell Sarısı İleri Ok (Chevron) -->
+            <path d="M187.2 8.2C186.1 7.2 187.3 5.5 188.7 6.2L198.6 11.4C199.9 12.1 199.9 13.9 198.6 14.6L188.7 19.8C187.3 20.5 186.1 18.8 187.2 17.8L191.3 13.8C191.8 13.4 191.8 12.6 191.3 12.2L187.2 8.2Z" fill="#FFD100"/>
+          </g>
+        </svg>
+
+        <!-- Açık Kaynak & Platform Rozetleri -->
+        <div class="hidden xl:flex flex-col justify-center border-l border-slate-200 dark:border-slate-700 pl-3">
+          <div class="flex items-center gap-1.5">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-turkcell-yellow/25 text-turkcell-navy dark:bg-turkcell-yellow/20 dark:text-turkcell-yellow">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Açık Kaynak • Lisanssız
+            </span>
+          </div>
+          <span class="text-[10px] font-medium text-slate-400 dark:text-slate-400 tracking-wide mt-0.5">
+            Web • macOS • Windows
+          </span>
+        </div>
+      </a>
+
+      <!-- Çalışma Alanı (Workspace) Seçici -->
+      <div class="hidden md:flex items-center ml-2 pl-3 border-l border-slate-200 dark:border-slate-700">
+        <div class="relative">
+          <select id="workspaceSelect" onchange="handleWorkspaceChange(this.value)" class="appearance-none bg-slate-100/80 dark:bg-turkcell-darkElevated hover:bg-slate-200/70 dark:hover:bg-slate-800 text-xs font-semibold text-turkcell-navy dark:text-slate-200 pl-3 pr-8 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-turkcell-blue cursor-pointer transition">
+            <option value="Turkcell Dijital Servisler">Çalışma Alanı: Turkcell Dijital Servisler</option>
+            <option value="Açık Kaynak API Koleksiyonu">Çalışma Alanı: Açık Kaynak API Koleksiyonu</option>
+            <option value="Kişisel Çalışma Alanı">Çalışma Alanı: Kişisel Çalışma Alanı</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orta: Hızlı Arama Çubuğu (⌘K) -->
+    <div class="hidden sm:flex items-center flex-1 max-w-md mx-2">
+      <div class="relative w-full">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+        <input id="globalSearchInput" type="text" placeholder="İstek, koleksiyon veya ortam ara..." oninput="filterSidebarItems(this.value)" class="w-full bg-slate-100/90 dark:bg-turkcell-darkElevated text-xs font-medium text-slate-700 dark:text-slate-200 placeholder-slate-400 pl-9 pr-14 py-2 rounded-xl border border-transparent focus:border-turkcell-blue focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-turkcell-blue/20 transition" />
+        <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md">⌘K</kbd>
+      </div>
+    </div>
+
+    <!-- Sağ: Ortam Seçici, Göz İkonu, cURL İçe Aktar ve Tema Değiştirici -->
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- Ortam (Environment) Seçici -->
+      <div class="flex items-center bg-slate-100 dark:bg-turkcell-darkElevated rounded-xl border border-slate-200/80 dark:border-slate-700 p-0.5">
+        <div class="relative flex items-center">
+          <span id="envDot" class="w-2 h-2 rounded-full bg-emerald-500 ml-2.5 shrink-0"></span>
+          <select id="envSelect" onchange="changeEnvironment(this.value)" class="appearance-none bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 pl-2 pr-7 py-1.5 focus:outline-none cursor-pointer max-w-[160px] sm:max-w-[220px] truncate">
+            <option value="prod">Prod — api.turkcell.com.tr</option>
+            <option value="staging">Staging — stage-api.turkcell.com.tr</option>
+            <option value="live">Canlı Test — jsonplaceholder</option>
+            <option value="none">Ortam Yok</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+        <!-- Göz İkonu: Ortam Değişkenleri Modalı -->
+        <button onclick="openEnvModal()" class="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 hover:text-turkcell-blue transition" title="Ortam Değişkenlerini Görüntüle / Düzenle">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+        </button>
+      </div>
+
+      <!-- cURL İçe Aktar Butonu -->
+      <button onclick="openCurlModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-turkcell-navy dark:text-slate-200 bg-slate-100 dark:bg-turkcell-darkElevated hover:bg-turkcell-blue/10 hover:text-turkcell-blue border border-slate-200/80 dark:border-slate-700 transition" title="cURL Komutunu İçe Aktar">
+        <svg class="w-3.5 h-3.5 text-turkcell-blue dark:text-turkcell-cyan" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <span>cURL İçe Aktar</span>
+      </button>
+
+      <!-- Açık / Koyu Tema Değiştirici -->
+      <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-turkcell-darkElevated hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 transition" title="Açık / Koyu Tema">
+        <!-- Güneş (Dark modda görünür) -->
+        <svg class="w-4 h-4 hidden dark:block text-turkcell-yellow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <!-- Ay (Light modda görünür) -->
+        <svg class="w-4 h-4 block dark:hidden text-turkcell-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ANA ÇALIŞMA ALANI (SOL SIDEBAR + SAĞ WORKBENCH) -->
+  <div class="flex-1 flex min-h-0 relative overflow-hidden">
+
+    <!-- SOL KENAR ÇUBUĞU (ICON RAIL + DRAWER) -->
+    <aside id="leftSidebar" class="fixed lg:static inset-y-14 left-0 z-20 flex bg-white dark:bg-turkcell-darkPanel border-r border-slate-200/90 dark:border-slate-800 transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0 shadow-xl lg:shadow-none">
+      
+      <!-- En Sol Kurumsal Lacivert İkon Rayı (Icon Rail) -->
+      <nav class="w-14 bg-turkcell-navy dark:bg-[#040B1A] flex flex-col items-center py-3 gap-2 shrink-0 select-none">
+        <button onclick="switchSidebarRail('collections')" id="rail-collections" class="rail-btn w-10 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 bg-turkcell-blue text-white shadow-md transition" title="Koleksiyonlar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+          <span class="text-[9px] font-semibold">Kolek.</span>
+        </button>
+
+        <button onclick="switchSidebarRail('environments')" id="rail-environments" class="rail-btn w-10 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-300 hover:text-white hover:bg-white/10 transition" title="Ortamlar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+          <span class="text-[9px] font-semibold">Ortam</span>
+        </button>
+
+        <button onclick="switchSidebarRail('history')" id="rail-history" class="rail-btn w-10 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-300 hover:text-white hover:bg-white/10 transition" title="İstek Geçmişi">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="text-[9px] font-semibold">Geçmiş</span>
+        </button>
+
+        <button onclick="switchSidebarRail('saved')" id="rail-saved" class="rail-btn w-10 h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-300 hover:text-white hover:bg-white/10 transition" title="Kayıtlı Yanıtlar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          <span class="text-[9px] font-semibold">Kayıtlı</span>
+        </button>
+
+        <div class="mt-auto flex flex-col items-center gap-2 pb-1">
+          <button onclick="openCurlModal()" class="md:hidden w-10 h-10 rounded-xl flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition" title="cURL İçe Aktar">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          </button>
+          <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-turkcell-blue to-turkcell-cyan flex items-center justify-center text-[11px] font-extrabold text-white shadow" title="Açık Kaynak Topluluk Sürümü v1.4">
+            EL
+          </div>
+        </div>
+      </nav>
+
+      <!-- 280px Açılır Koleksiyon / Geçmiş Paneli -->
+      <div class="w-[280px] flex flex-col min-h-0 bg-white dark:bg-turkcell-darkPanel">
+        
+        <!-- Üst Aksiyon Çubuğu -->
+        <div class="p-3 border-b border-slate-100 dark:border-slate-800 space-y-2.5 shrink-0">
+          <div class="flex items-center justify-between gap-1.5">
+            <button onclick="createNewTab()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold bg-turkcell-yellow hover:bg-turkcell-yellowHover text-turkcell-navy shadow-sm transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>Yeni İstek</span>
+            </button>
+            <button onclick="createNewCollection()" class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold text-turkcell-navy dark:text-slate-200 bg-slate-100 dark:bg-turkcell-darkElevated hover:bg-slate-200/80 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700 transition" title="Yeni Koleksiyon Oluştur">
+              <svg class="w-3.5 h-3.5 text-turkcell-blue" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+              <span>+ Koleksiyon</span>
+            </button>
+          </div>
+
+          <!-- Filtre Girişi -->
+          <div class="relative">
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+            <input id="sidebarFilterInput" type="text" placeholder="Koleksiyonlarda filtrele..." oninput="filterSidebarItems(this.value)" class="w-full bg-slate-100/80 dark:bg-turkcell-darkElevated text-xs text-slate-700 dark:text-slate-200 placeholder-slate-400 pl-8 pr-3 py-1.5 rounded-lg border border-transparent focus:border-turkcell-blue focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+          </div>
+        </div>
+
+        <!-- Dinamik Yan Menü İçeriği -->
+        <div id="sidebarContent" class="flex-1 overflow-y-auto p-2.5 space-y-2">
+          <!-- JS ile doldurulacak -->
+        </div>
+
+        <!-- Alt Açık Kaynak Bilgi Kartı -->
+        <div class="p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#091229] shrink-0">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-turkcell-navy dark:text-turkcell-cyan">elçi OpenAPI Engine</span>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-mono text-[10px] font-semibold">MIT Lisans</span>
+          </div>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+            Sınırsız koleksiyon, yerel çalışma ve sıfır lisans maliyeti.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobil Arka Plan Karartma -->
+    <div id="mobileOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-10 hidden lg:hidden"></div>
+
+    <!-- SAĞ ÇALIŞMA TEZGAHI (MULTI-TAB WORKBENCH) -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-0 bg-turkcell-canvas dark:bg-turkcell-darkBg">
+
+      <!-- ÇOKLU SEKME (TABS) ÇUBUĞU -->
+      <div class="h-10 bg-slate-100/90 dark:bg-[#09132B] border-b border-slate-200/90 dark:border-slate-800 px-2 flex items-center gap-1 overflow-x-auto shrink-0 select-none">
+        <div id="tabsContainer" class="flex items-center gap-1 min-w-0">
+          <!-- Sekmeler JS ile oluşturulur -->
+        </div>
+        <button onclick="createNewTab()" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-turkcell-blue transition shrink-0 ml-1" title="Yeni Sekme Aç (Ctrl+T)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        </button>
+      </div>
+
+      <!-- İSTEK OLUŞTURUCU + YANIT GÖRÜNTÜLEYİCİ BÖLÜNMÜŞ ALAN -->
+      <div id="workbenchSplitContainer" class="flex-1 flex flex-col min-h-0 p-2.5 lg:p-3.5 gap-0 overflow-hidden">
+
+        <!-- ÜST PANEL: REQUEST BUILDER -->
+        <section id="requestPanel" style="height: 48%;" class="bg-white dark:bg-turkcell-darkPanel rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-turkcell flex flex-col min-h-[190px] overflow-hidden">
+          
+          <!-- İstek Başlığı & Meta Satırı -->
+          <div class="px-3.5 py-2 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 shrink-0 bg-slate-50/50 dark:bg-slate-900/30">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span id="reqCollectionBreadcrumb" class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 truncate">Turkcell Dijital Servisler API</span>
+              <span class="text-slate-300 dark:text-slate-700">/</span>
+              <input id="reqTitleInput" type="text" value="Abone Profil ve Paket Sorgula" onchange="updateActiveTabTitle(this.value)" class="text-xs font-bold text-turkcell-navy dark:text-white bg-transparent border-b border-transparent hover:border-slate-300 focus:border-turkcell-blue focus:outline-none truncate max-w-xs sm:max-w-md" />
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="saveActiveRequest()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 transition" title="Koleksiyona Kaydet (⌘S)">
+                <svg class="w-3.5 h-3.5 text-turkcell-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                <span>Kaydet</span>
+              </button>
+              <button onclick="openCodeModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-turkcell-navy dark:text-turkcell-cyan bg-turkcell-blue/10 dark:bg-turkcell-cyan/10 hover:bg-turkcell-blue/20 transition" title="Kod Parçacığı Üret (cURL, JS, Python, Go, Node)">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                <span>&lt;/&gt; Kod</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- URL Çubuğu Satırı -->
+          <div class="p-3 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+            <div class="flex-1 flex items-center bg-slate-50 dark:bg-turkcell-darkElevated rounded-xl border border-slate-200 dark:border-slate-700 focus-within:border-turkcell-blue focus-within:ring-2 focus-within:ring-turkcell-blue/20 transition relative group">
+              
+              <!-- HTTP Metot Seçici -->
+              <div class="relative shrink-0 border-r border-slate-200 dark:border-slate-700">
+                <select id="methodSelect" onchange="handleMethodChange(this.value)" class="appearance-none bg-transparent font-mono text-xs font-extrabold pl-3.5 pr-8 py-2.5 focus:outline-none cursor-pointer">
+                  <option value="GET">GET</option>
+                  <option value="POST">POST</option>
+                  <option value="PUT">PUT</option>
+                  <option value="PATCH">PATCH</option>
+                  <option value="DELETE">DELETE</option>
+                  <option value="HEAD">HEAD</option>
+                  <option value="OPTIONS">OPTIONS</option>
+                </select>
+                <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+
+              <!-- URL Girişi + Değişken Önizleme Katmanı -->
+              <div class="flex-1 relative flex items-center min-w-0">
+                <div id="urlHighlightOverlay" aria-hidden="true" class="pointer-events-none absolute inset-0 px-3 py-2.5 font-mono text-xs whitespace-nowrap overflow-hidden flex items-center"></div>
+                <input id="urlInput" type="text" spellcheck="false" placeholder="İstek URL'sini girin (örn. {{base_url}}/v2/subscribers/{{msisdn}}/profile)" oninput="handleUrlInput(this.value)" onkeydown="if(event.key==='Enter'){ sendRequest(); }" class="w-full bg-transparent px-3 py-2.5 font-mono text-xs text-transparent caret-turkcell-navy dark:caret-white selection:bg-turkcell-blue/25 focus:outline-none" />
+                
+                <!-- Çözümlenmiş URL Tooltip (Hover) -->
+                <div id="resolvedUrlTooltip" class="hidden group-hover:block absolute left-2 -bottom-9 z-30 max-w-full truncate px-2.5 py-1 rounded-lg bg-turkcell-navy text-white font-mono text-[11px] shadow-lg pointer-events-none">
+                  Çözümlenen: <span id="resolvedUrlPreviewText" class="text-turkcell-yellow"></span>
+                </div>
+              </div>
+
+              <!-- URL Kopyala Butonu -->
+              <button onclick="copyResolvedUrl()" class="px-2.5 py-1.5 mr-1 rounded-lg text-slate-400 hover:text-turkcell-blue hover:bg-slate-200/60 dark:hover:bg-slate-700 transition shrink-0" title="Çözümlenmiş URL'yi Kopyala">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              </button>
+            </div>
+
+            <!-- İmza Turkcell Sarısı "Gönder" Butonu -->
+            <button id="sendBtn" onclick="sendRequest()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold bg-turkcell-yellow hover:bg-turkcell-yellowHover active:scale-[0.99] text-turkcell-navy shadow-yellow-glow transition shrink-0 cursor-pointer">
+              <svg id="sendIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+              <svg id="sendSpinner" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+              <span id="sendBtnText">Gönder</span>
+            </button>
+          </div>
+
+          <!-- İstek Alt Sekmeleri (Params, Authorization, Headers, Body, Testler) -->
+          <div class="px-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-1 overflow-x-auto shrink-0 select-none">
+            <button onclick="switchReqSubTab('params')" id="reqSubTab-params" class="req-subtab px-3 py-2 text-xs font-bold border-b-2 border-turkcell-blue text-turkcell-blue dark:text-turkcell-cyan flex items-center gap-1.5 transition">
+              <span>Params</span>
+              <span id="badge-params" class="px-1.5 py-0.2 rounded-full text-[10px] bg-turkcell-blue/10 text-turkcell-blue dark:bg-turkcell-cyan/15 dark:text-turkcell-cyan font-mono">0</span>
+            </button>
+            <button onclick="switchReqSubTab('auth')" id="reqSubTab-auth" class="req-subtab px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-1.5 transition">
+              <span>Authorization</span>
+              <span id="badge-auth" class="w-2 h-2 rounded-full bg-emerald-500 hidden"></span>
+            </button>
+            <button onclick="switchReqSubTab('headers')" id="reqSubTab-headers" class="req-subtab px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-1.5 transition">
+              <span>Headers</span>
+              <span id="badge-headers" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">3</span>
+            </button>
+            <button onclick="switchReqSubTab('body')" id="reqSubTab-body" class="req-subtab px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-1.5 transition">
+              <span>Body</span>
+              <span id="badge-body" class="w-2 h-2 rounded-full bg-turkcell-yellow hidden"></span>
+            </button>
+            <button onclick="switchReqSubTab('tests')" id="reqSubTab-tests" class="req-subtab px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-1.5 transition">
+              <span>Testler</span>
+              <span id="badge-tests" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">3</span>
+            </button>
+          </div>
+
+          <!-- İstek Alt Sekme İçerik Alanı -->
+          <div id="reqSubTabContent" class="flex-1 overflow-y-auto p-3.5">
+            <!-- JS ile dinamik olarak render edilir -->
+          </div>
+        </section>
+
+        <!-- SÜRÜKLENEBİLİR YATAY BÖLME ÇİZGİSİ -->
+        <div id="splitResizer" class="split-resizer shrink-0 my-0.5" title="Panel yüksekliğini ayarlamak için sürükleyin"></div>
+
+        <!-- ALT PANEL: RESPONSE VIEWER -->
+        <section id="responsePanel" class="flex-1 bg-white dark:bg-turkcell-darkPanel rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-turkcell flex flex-col min-h-[180px] overflow-hidden">
+          
+          <!-- Yanıt Üst Meta Bar & Sekmeler -->
+          <div class="px-3.5 py-2 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-slate-50/50 dark:bg-slate-900/30">
+            
+            <!-- Sol: Yanıt Sekmeleri -->
+            <div class="flex items-center gap-1 select-none">
+              <button onclick="switchResSubTab('body')" id="resSubTab-body" class="res-subtab px-3 py-1.5 rounded-lg text-xs font-bold bg-turkcell-blue/10 text-turkcell-blue dark:bg-turkcell-cyan/15 dark:text-turkcell-cyan transition">
+                Body
+              </button>
+              <button onclick="switchResSubTab('headers')" id="resSubTab-headers" class="res-subtab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-1.5 transition">
+                <span>Headers</span>
+                <span id="resHeadersCount" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200/70 dark:bg-slate-800 font-mono">0</span>
+              </button>
+              <button onclick="switchResSubTab('tests')" id="resSubTab-tests" class="res-subtab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-1.5 transition">
+                <span>Test Sonuçları</span>
+                <span id="resTestsBadge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono hidden">0/0</span>
+              </button>
+              <button onclick="switchResSubTab('timing')" id="resSubTab-timing" class="res-subtab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition">
+                Zamanlama
+              </button>
+            </div>
+
+            <!-- Sağ: Durum Kodu, Süre, Boyut & İndirme Butonları -->
+            <div id="responseMetaBar" class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs text-slate-400 dark:text-slate-500 font-medium">Yanıt bekleniyor...</span>
+            </div>
+          </div>
+
+          <!-- Yanıt Araç Çubuğu (Pretty / Raw / Arama) -->
+          <div id="responseToolbar" class="hidden px-3.5 py-1.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 shrink-0 bg-white dark:bg-turkcell-darkPanel">
+            <div class="flex items-center gap-1.5">
+              <div class="inline-flex rounded-lg bg-slate-100 dark:bg-turkcell-darkElevated p-0.5 text-[11px] font-semibold">
+                <button id="btnPrettyMode" onclick="setResponseFormat('pretty')" class="px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 text-turkcell-navy dark:text-white shadow-xs transition">Güzel (Pretty)</button>
+                <button id="btnRawMode" onclick="setResponseFormat('raw')" class="px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 transition">Ham (Raw)</button>
+              </div>
+              <button onclick="saveCurrentResponseSnapshot()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700 transition" title="Bu yanıtı örnek olarak kaydet">
+                <svg class="w-3 h-3 text-turkcell-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                <span>Yanıtı Kaydet</span>
+              </button>
+            </div>
+
+            <!-- Yanıt İçi Arama -->
+            <div class="relative w-44 sm:w-56">
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+              <input id="responseSearchInput" type="text" placeholder="Yanıt içinde ara..." oninput="filterResponseContent(this.value)" class="w-full bg-slate-100 dark:bg-turkcell-darkElevated text-[11px] text-slate-700 dark:text-slate-200 placeholder-slate-400 pl-8 pr-2.5 py-1 rounded-lg focus:outline-none focus:ring-1 focus:ring-turkcell-blue" />
+            </div>
+          </div>
+
+          <!-- Yanıt İçerik Gövdesi -->
+          <div id="responseBodyContainer" class="flex-1 overflow-y-auto p-3.5 font-mono text-xs relative">
+            <!-- Başlangıç Boş Ekranı -->
+            <div class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto py-6">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-turkcell-navy via-turkcell-blue to-turkcell-cyan flex items-center justify-center text-white shadow-lg mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              </div>
+              <h3 class="font-sans text-sm font-bold text-turkcell-navy dark:text-white">API İsteği Göndermeye Hazır</h3>
+              <p class="font-sans text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                Yukarıdaki <span class="font-bold text-turkcell-navy dark:text-turkcell-yellow">Gönder</span> butonuna tıklayarak Turkcell Dijital Servisler uç noktalarını veya gerçek açık kaynak HTTP servislerini test edin.
+              </p>
+              <div class="mt-4 flex flex-wrap items-center justify-center gap-2 font-sans text-[11px]">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Kısayol: <kbd class="font-mono font-bold">Enter</kbd></span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Arama: <kbd class="font-mono font-bold">⌘K</kbd></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL 1: ORTAM DEĞİŞKENLERİ (ENVIRONMENT VARIABLES) -->
+  <div id="envModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-turkcell-darkPanel w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-4 bg-turkcell-navy text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-turkcell-yellow text-turkcell-navy flex items-center justify-center font-extrabold text-sm">{}</div>
+          <div>
+            <h2 class="text-sm font-bold">Ortam Değişkenleri (Environment Variables)</h2>
+            <p id="envModalSubtitle" class="text-[11px] text-slate-300">Aktif Ortam: Prod — api.turkcell.com.tr</p>
+          </div>
+        </div>
+        <button onclick="closeModal('envModal')" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-3 flex-1">
+        <div class="flex items-center justify-between">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            İstek URL'lerinde, başlıklarda ve gövdede <code class="font-mono text-turkcell-blue dark:text-turkcell-cyan font-semibold">{{degisken_adi}}</code> şeklinde kullanın.
+          </p>
+          <button onclick="addEnvVariableRow()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-turkcell-blue text-white hover:bg-turkcell-electric transition shrink-0">
+            + Değişken Ekle
+          </button>
+        </div>
+
+        <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                <th class="py-2.5 px-3 w-10">Aktif</th>
+                <th class="py-2.5 px-3">Değişken Adı</th>
+                <th class="py-2.5 px-3">Değer</th>
+                <th class="py-2.5 px-3 w-12 text-center">Sil</th>
+              </tr>
+            </thead>
+            <tbody id="envVariablesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs font-mono">
+              <!-- JS ile doldurulur -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
+        <button onclick="closeModal('envModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">Kapat</button>
+        <button onclick="saveEnvVariables()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-turkcell-yellow hover:bg-turkcell-yellowHover text-turkcell-navy shadow-sm transition">Değişiklikleri Uygula</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: cURL İÇE AKTAR (IMPORT cURL) -->
+  <div id="curlModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-turkcell-darkPanel w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-turkcell-navy text-white flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold">cURL Komutu İçe Aktar</h2>
+          <p class="text-[11px] text-slate-300">Terminalden kopyaladığınız cURL komutunu otomatik olarak isteğe dönüştürün.</p>
+        </div>
+        <button onclick="closeModal('curlModal')" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3">
+        <textarea id="curlInputTextarea" rows="7" placeholder="curl -X POST 'https://jsonplaceholder.typicode.com/posts' -H 'Content-Type: application/json' -d '{&quot;title&quot;:&quot;elçi test&quot;,&quot;userId&quot;:1}'" class="w-full rounded-xl bg-slate-50 dark:bg-turkcell-darkElevated border border-slate-200 dark:border-slate-700 p-3 font-mono text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-turkcell-blue"></textarea>
+        <div class="flex items-center justify-between text-[11px] text-slate-500">
+          <span>Desteklenen parametreler: -X, -H, -d, --data, --url</span>
+          <button onclick="fillSampleCurl()" class="text-turkcell-blue dark:text-turkcell-cyan font-semibold hover:underline">Örnek cURL Doldur</button>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
+        <button onclick="closeModal('curlModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">İptal</button>
+        <button onclick="importCurlCommand()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-turkcell-yellow hover:bg-turkcell-yellowHover text-turkcell-navy shadow-sm transition">İsteğe Dönüştür</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: KOD PARÇACIĞI ÜRETİCİ (</> KOD) -->
+  <div id="codeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-turkcell-darkPanel w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-4 bg-turkcell-navy text-white flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold">Kod Parçacığı Üretici</h2>
+          <p class="text-[11px] text-slate-300">Aktif isteği projenize doğrudan entegre edin (ortam değişkenleri çözümlenmiştir).</p>
+        </div>
+        <button onclick="closeModal('codeModal')" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Dil Seçim Sekmeleri -->
+      <div class="px-5 pt-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto bg-slate-50 dark:bg-slate-900/40">
+        <button onclick="selectCodeLang('curl')" id="codeLang-curl" class="code-lang-btn px-3 py-2 text-xs font-bold border-b-2 border-turkcell-blue text-turkcell-blue dark:text-turkcell-cyan">cURL</button>
+        <button onclick="selectCodeLang('js')" id="codeLang-js" class="code-lang-btn px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400">JavaScript (Fetch)</button>
+        <button onclick="selectCodeLang('python')" id="codeLang-python" class="code-lang-btn px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400">Python (Requests)</button>
+        <button onclick="selectCodeLang('go')" id="codeLang-go" class="code-lang-btn px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400">Go (net/http)</button>
+        <button onclick="selectCodeLang('node')" id="codeLang-node" class="code-lang-btn px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400">Node.js (Axios)</button>
+      </div>
+
+      <div class="p-5 flex-1 overflow-y-auto relative">
+        <button onclick="copyGeneratedCode()" class="absolute top-7 right-7 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-turkcell-yellow hover:bg-turkcell-yellowHover text-turkcell-navy shadow transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          <span>Kodu Kopyala</span>
+        </button>
+        <pre id="generatedCodeBlock" class="p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs overflow-x-auto leading-relaxed"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: YENİ KOLEKSİYON OLUŞTUR (alert/prompt yerine özel modal) -->
+  <div id="newCollectionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-turkcell-darkPanel w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-turkcell-navy text-white flex items-center justify-between">
+        <h2 class="text-sm font-bold">Yeni Koleksiyon Oluştur</h2>
+        <button onclick="closeModal('newCollectionModal')" class="p-1 rounded-lg text-slate-300 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">Koleksiyon Adı</label>
+        <input id="newCollectionNameInput" type="text" placeholder="Örn: Superonline Fiber API" onkeydown="if(event.key==='Enter') confirmCreateCollection()" class="w-full rounded-xl bg-slate-50 dark:bg-turkcell-darkElevated border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-turkcell-blue" />
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button onclick="closeModal('newCollectionModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70">İptal</button>
+        <button onclick="confirmCreateCollection()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-turkcell-yellow hover:bg-turkcell-yellowHover text-turkcell-navy">Oluştur</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BİLDİRİM TOAST KUTUSU -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- UYGULAMA MANTIĞI (JAVASCRIPT) -->
+  <script>
+    /*************************************************************************
+     * 1. UYGULAMA DURUMU VE ÖN TANIMLI TURKCELL & AÇIK KAYNAK VERİLERİ
+     *************************************************************************/
+    const METHOD_COLORS = {
+      GET:     { text: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-500/15', border: 'border-emerald-500/30' },
+      POST:    { text: 'text-amber-600 dark:text-amber-400',     bg: 'bg-amber-500/15',   border: 'border-amber-500/30' },
+      PUT:     { text: 'text-blue-600 dark:text-blue-400',       bg: 'bg-blue-500/15',    border: 'border-blue-500/30' },
+      PATCH:   { text: 'text-purple-600 dark:text-purple-400',   bg: 'bg-purple-500/15',  border: 'border-purple-500/30' },
+      DELETE:  { text: 'text-rose-600 dark:text-rose-400',       bg: 'bg-rose-500/15',    border: 'border-rose-500/30' },
+      HEAD:    { text: 'text-cyan-600 dark:text-cyan-400',       bg: 'bg-cyan-500/15',    border: 'border-cyan-500/30' },
+      OPTIONS: { text: 'text-slate-600 dark:text-slate-400',     bg: 'bg-slate-500/15',   border: 'border-slate-500/30' }
+    };
+
+    const ENVIRONMENTS = {
+      prod: {
+        name: 'Prod — api.turkcell.com.tr',
+        color: 'bg-emerald-500',
+        vars: [
+          { enabled: true, key: 'base_url', value: 'https://api.turkcell.com.tr' },
+          { enabled: true, key: 'msisdn', value: '905321000001' },
+          { enabled: true, key: 'api_key', value: 'trc_live_98a7f6d5c4b3a210' },
+          { enabled: true, key: 'bearer_token', value: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.elci_prod_token' }
+        ]
+      },
+      staging: {
+        name: 'Staging — stage-api.turkcell.com.tr',
+        color: 'bg-amber-500',
+        vars: [
+          { enabled: true, key: 'base_url', value: 'https://stage-api.turkcell.com.tr' },
+          { enabled: true, key: 'msisdn', value: '905329998877' },
+          { enabled: true, key: 'api_key', value: 'trc_stage_112233445566' },
+          { enabled: true, key: 'bearer_token', value: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.elci_stage_token' }
+        ]
+      },
+      live: {
+        name: 'Canlı Test — jsonplaceholder',
+        color: 'bg-sky-500',
+        vars: [
+          { enabled: true, key: 'base_url', value: 'https://jsonplaceholder.typicode.com' },
+          { enabled: true, key: 'msisdn', value: '905320000000' },
+          { enabled: true, key: 'api_key', value: 'open_source_demo_key' },
+          { enabled: true, key: 'bearer_token', value: 'demo_bearer_token' }
+        ]
+      },
+      none: {
+        name: 'Ortam Yok',
+        color: 'bg-slate-400',
+        vars: []
+      }
+    };
+
+    const INITIAL_COLLECTIONS = [
+      {
+        id: 'col-turkcell',
+        name: 'Turkcell Dijital Servisler API',
+        expanded: true,
+        items: [
+          {
+            id: 'req-1',
+            title: 'Abone Profil ve Paket Sorgula',
+            method: 'GET',
+            url: '{{base_url}}/v2/subscribers/{{msisdn}}/profile?includePackages=true',
+            params: [
+              { enabled: true, key: 'includePackages', value: 'true', desc: 'Aktif tarife ve ek paketleri getirir' }
+            ],
+            auth: { type: 'bearer', token: '{{bearer_token}}', username: '', password: '', apiKeyName: 'X-API-Key', apiKeyValue: '{{api_key}}' },
+            headers: [
+              { enabled: true, key: 'Accept', value: 'application/json', desc: 'JSON yanıt formatı' },
+              { enabled: true, key: 'X-Client-App', value: 'elci-desktop-web', desc: 'İstemci tanımlayıcı' },
+              { enabled: true, key: 'X-API-Key', value: '{{api_key}}', desc: 'Kurumsal ağ geçidi anahtarı' }
+            ],
+            bodyMode: 'none',
+            bodyRaw: '',
+            tests: [
+              { id: 't1', enabled: true, name: 'HTTP 200 OK Durum Kodu', type: 'status', expected: '200' },
+              { id: 't2', enabled: true, name: 'Yanıt Süresi < 500 ms', type: 'latency', expected: '500' },
+              { id: 't3', enabled: true, name: 'JSON içinde "subscriber" alanı mevcut', type: 'jsonField', expected: 'subscriber' }
+            ]
+          },
+          {
+            id: 'req-2',
+            title: 'Paycell Hızlı Ödeme Başlat',
+            method: 'POST',
+            url: '{{base_url}}/v1/paycell/transactions/init',
+            params: [],
+            auth: { type: 'bearer', token: '{{bearer_token}}', username: '', password: '', apiKeyName: 'X-API-Key', apiKeyValue: '{{api_key}}' },
+            headers: [
+              { enabled: true, key: 'Content-Type', value: 'application/json', desc: 'JSON yük tipi' },
+              { enabled: true, key: 'Accept', value: 'application/json', desc: '' },
+              { enabled: true, key: 'X-Client-App', value: 'elci-desktop-web', desc: '' }
+            ],
+            bodyMode: 'json',
+            bodyRaw: JSON.stringify({
+              merchantCode: "TRC_DIGITAL_01",
+              msisdn: "{{msisdn}}",
+              amount: 249.90,
+              currency: "TRY",
+              paymentMethod: "PAYCELL_WALLET",
+              description: "Turkcell Platinum 50GB Ek Paket"
+            }, null, 2),
+            tests: [
+              { id: 't1', enabled: true, name: 'HTTP 201 Created Durum Kodu', type: 'status', expected: '201' },
+              { id: 't2', enabled: true, name: 'Yanıt Süresi < 500 ms', type: 'latency', expected: '500' },
+              { id: 't3', enabled: true, name: 'JSON içinde "transactionId" alanı mevcut', type: 'jsonField', expected: 'transactionId' }
+            ]
+          },
+          {
+            id: 'req-3',
+            title: 'BiP Bildirim Mesajı Gönder',
+            method: 'POST',
+            url: '{{base_url}}/v1/bip/messages/send',
+            params: [],
+            auth: { type: 'bearer', token: '{{bearer_token}}', username: '', password: '', apiKeyName: 'X-API-Key', apiKeyValue: '{{api_key}}' },
+            headers: [
+              { enabled: true, key: 'Content-Type', value: 'application/json', desc: '' },
+              { enabled: true, key: 'X-Client-App', value: 'elci-desktop-web', desc: '' }
+            ],
+            bodyMode: 'json',
+            bodyRaw: JSON.stringify({
+              serviceId: "ELCI_NOTIFY_BOT",
+              recipientMsisdn: "{{msisdn}}",
+              messageType: "RICH_CARD",
+              title: "Fatura Bilgilendirme",
+              body: "Sayın abonemiz, güncel dönem faturanız oluşturulmuştur."
+            }, null, 2),
+            tests: [
+              { id: 't1', enabled: true, name: 'HTTP 200 OK Durum Kodu', type: 'status', expected: '200' },
+              { id: 't2', enabled: true, name: 'JSON içinde "messageId" alanı mevcut', type: 'jsonField', expected: 'messageId' }
+            ]
+          },
+          {
+            id: 'req-4',
+            title: 'Dijital Kota Güncelle',
+            method: 'PUT',
+            url: '{{base_url}}/v1/quotas/update',
+            params: [],
+            auth: { type: 'bearer', token: '{{bearer_token}}', username: '', password: '', apiKeyName: '', apiKeyValue: '' },
+            headers: [
+              { enabled: true, key: 'Content-Type', value: 'application/json', desc: '' },
+              { enabled: true, key: 'X-Client-App', value: 'elci-desktop-web', desc: '' }
+            ],
+            bodyMode: 'json',
+            bodyRaw: JSON.stringify({
+              msisdn: "{{msisdn}}",
+              quotaType: "SUPERONLINE_FIBER_BOOST",
+              speedMbps: 1000,
+              durationHours: 24
+            }, null, 2),
+            tests: [
+              { id: 't1', enabled: true, name: 'HTTP 200 OK Durum Kodu', type: 'status', expected: '200' },
+              { id: 't2', enabled: true, name: 'JSON içinde "updatedQuota" alanı mevcut', type: 'jsonField', expected: 'updatedQuota' }
+            ]
+          },
+          {
+            id: 'req-5',
+            title: 'Oturum Anahtarını İptal Et',
+            method: 'DELETE',
+            url: '{{base_url}}/v1/auth/session',
+            params: [],
+            auth: { type: 'bearer', token: '{{bearer_token}}', username: '', password: '', apiKeyName: '', apiKeyValue: '' },
+            headers: [
+              { enabled: true, key: 'Accept', value: 'application/json', desc: '' },
+              { enabled: true, key: 'X-Client-App', value: 'elci-desktop-web', desc: '' }
+            ],
+            bodyMode: 'none',
+            bodyRaw: '',
+            tests: [
+              { id: 't1', enabled: true, name: 'HTTP 200 OK Durum Kodu', type: 'status', expected: '200' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'col-opensource',
+        name: 'Canlı Açık Kaynak Test API (Gerçek HTTP)',
+        expanded: true,
+        items: [
+          {
+            id: 'req-live-1',
+            title: 'Kullanıcı Listesi Getir',
+            method: 'GET',
+            url: 'https://jsonplaceholder.typicode.com/users',
+            params: [],
+            auth: { type: 'none', token: '', username: '', password: '', apiKeyName: '', apiKeyValue: '' },
+            headers: [
+              { enabled: true, key: 'Accept', value: 'application/json', desc: '' },
+              { enabled: true, key: 'X-Client-App', value: 'elci-desktop-web', desc: '' }
+            ],
+            bodyMode: 'none',
+            bodyRaw: '',
+            tests: [
+              { id: 't1', enabled: true, name: 'HTTP 200 OK Durum Kodu', type: 'status', expected: '200' },
+              { id: 't2', enabled: true, name: 'Yanıt Süresi < 1500 ms', type: 'latency', expected: '1500' }
+            ]
+          },
+          {
+            id: 'req-live-2',
+            title: 'Yeni Gönderi Oluştur',
+            method: 'POST',
+            url: 'https://jsonplaceholder.typicode.com/posts',
+            params: [],
+            auth: { type: 'none', token: '', username: '', password: '', apiKeyName: '', apiKeyValue: '' },
+            headers: [
+              { enabled: true, key: 'Content-Type', value: 'application/json; charset=UTF-8', desc: '' },
+              { enabled: true, key: 'X-Client-App', value: 'elci-desktop-web', desc: '' }
+            ],
+            bodyMode: 'json',
+            bodyRaw: JSON.stringify({
+              title: "elçi Açık Kaynak API İstemcisi",
+              body: "Turkcell tasarım standartlarında geliştirilmiş hızlı, lisanssız API test aracı.",
+              userId: 1
+            }, null, 2),
+            tests: [
+              { id: 't1', enabled: true, name: 'HTTP 201 Created Durum Kodu', type: 'status', expected: '201' },
+              { id: 't2', enabled: true, name: 'JSON içinde "id" alanı mevcut', type: 'jsonField', expected: 'id' }
+            ]
+          },
+          {
+            id: 'req-live-3',
+            title: 'Güncel Döviz Kurları (TRY)',
+            method: 'GET',
+            url: 'https://open.er-api.com/v6/latest/TRY',
+            params: [],
+            auth: { type: 'none', token: '', username: '', password: '', apiKeyName: '', apiKeyValue: '' },
+            headers: [
+              { enabled: true, key: 'Accept', value: 'application/json', desc: '' }
+            ],
+            bodyMode: 'none',
+            bodyRaw: '',
+            tests: [
+              { id: 't1', enabled: true, name: 'HTTP 200 OK Durum Kodu', type: 'status', expected: '200' },
+              { id: 't2', enabled: true, name: 'JSON içinde "rates" alanı mevcut', type: 'jsonField', expected: 'rates' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Uygulama Ana State Objesi
+    let state = {
+      workspace: 'Turkcell Dijital Servisler',
+      activeEnv: 'prod',
+      environments: JSON.parse(JSON.stringify(ENVIRONMENTS)),
+      collections: JSON.parse(JSON.stringify(INITIAL_COLLECTIONS)),
+      sidebarRail: 'collections', // 'collections' | 'environments' | 'history' | 'saved'
+      searchQuery: '',
+      tabs: [],
+      activeTabId: null,
+      activeReqSubTab: 'params', // 'params' | 'auth' | 'headers' | 'body' | 'tests'
+      activeResSubTab: 'body',   // 'body' | 'headers' | 'tests' | 'timing'
+      responseFormat: 'pretty',  // 'pretty' | 'raw'
+      responseSearch: '',
+      history: [],
+      savedResponses: [],
+      activeCodeLang: 'curl'
+    };
+
+    /*************************************************************************
+     * 2. BAŞLATMA VE SEKME YÖNETİMİ
+     *************************************************************************/
+    function initApp() {
+      // Varsayılan ilk sekmeyi aç
+      const firstReq = state.collections[0].items[0];
+      openRequestInTab(firstReq, state.collections[0].id);
+
+      // Klavye kısayolları (⌘K / Ctrl+K, Ctrl+S)
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const searchEl = document.getElementById('globalSearchInput');
+          if (searchEl) searchEl.focus();
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveActiveRequest();
+        }
+      });
+
+      initSplitResizer();
+      renderSidebar();
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function getActiveTab() {
+      return state.tabs.find(t => t.id === state.activeTabId) || null;
+    }
+
+    function openRequestInTab(reqItem, collectionId) {
+      // Eğer zaten açıksa o sekmeye geç
+      const existing = state.tabs.find(t => t.sourceReqId === reqItem.id);
+      if (existing) {
+        state.activeTabId = existing.id;
+        syncWorkbenchWithActiveTab();
+        return;
+      }
+
+      const tabId = 'tab-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      const newTab = {
+        id: tabId,
+        sourceReqId: reqItem.id,
+        collectionId: collectionId || state.collections[0]?.id || null,
+        dirty: false,
+        data: deepClone(reqItem),
+        response: null
+      };
+
+      state.tabs.push(newTab);
+      state.activeTabId = tabId;
+      syncWorkbenchWithActiveTab();
+    }
+
+    function createNewTab() {
+      const tabId = 'tab-' + Date.now();
+      const newReq = {
+        id: 'req-' + Date.now(),
+        title: 'Yeni API İsteği',
+        method: 'GET',
+        url: '{{base_url}}/v1/status',
+        params: [],
+        auth: { type: 'none', token: '', username: '', password: '', apiKeyName: 'X-API-Key', apiKeyValue: '{{api_key}}' },
+        headers: [
+          { enabled: true, key: 'Accept', value: 'application/json', desc: '' },
+          { enabled: true, key: 'X-Client-App', value: 'elci-desktop-web', desc: '' }
+        ],
+        bodyMode: 'none',
+        bodyRaw: '{\n  "key": "value"\n}',
+        tests: [
+          { id: 't1', enabled: true, name: 'HTTP 200 OK Durum Kodu', type: 'status', expected: '200' },
+          { id: 't2', enabled: true, name: 'Yanıt Süresi < 500 ms', type: 'latency', expected: '500' }
+        ]
+      };
+
+      state.tabs.push({
+        id: tabId,
+        sourceReqId: null,
+        collectionId: state.collections[0]?.id || null,
+        dirty: true,
+        data: newReq,
+        response: null
+      });
+      state.activeTabId = tabId;
+      syncWorkbenchWithActiveTab();
+      showToast('Yeni istek sekmesi açıldı.', 'info');
+    }
+
+    function closeTab(e, tabId) {
+      e.stopPropagation();
+      const idx = state.tabs.findIndex(t => t.id === tabId);
+      if (idx === -1) return;
+
+      state.tabs.splice(idx, 1);
+      if (state.tabs.length === 0) {
+        createNewTab();
+        return;
+      }
+      if (state.activeTabId === tabId) {
+        const nextTab = state.tabs[Math.max(0, idx - 1)];
+        state.activeTabId = nextTab.id;
+      }
+      syncWorkbenchWithActiveTab();
+    }
+
+    function switchTab(tabId) {
+      state.activeTabId = tabId;
+      syncWorkbenchWithActiveTab();
+    }
+
+    function resetToWelcome() {
+      if (state.collections[0]?.items[0]) {
+        openRequestInTab(state.collections[0].items[0], state.collections[0].id);
+      }
+    }
+
+    function syncWorkbenchWithActiveTab() {
+      const tab = getActiveTab();
+      if (!tab) return;
+
+      renderTabsBar();
+      renderSidebar();
+
+      // Breadcrumb & Başlık
+      const col = state.collections.find(c => c.id === tab.collectionId);
+      document.getElementById('reqCollectionBreadcrumb').textContent = col ? col.name : 'Taslak İstek';
+      document.getElementById('reqTitleInput').value = tab.data.title;
+
+      // Metot & Renk
+      const methodSel = document.getElementById('methodSelect');
+      methodSel.value = tab.data.method;
+      applyMethodSelectStyle(tab.data.method);
+
+      // URL & Değişken Vurgulama
+      const urlInput = document.getElementById('urlInput');
+      urlInput.value = tab.data.url;
+      updateUrlHighlightOverlay(tab.data.url);
+
+      // Sub-tab rozetleri ve içerik
+      updateSubTabBadges();
+      renderReqSubTabContent();
+
+      // Yanıt paneli
+      renderResponsePanel(tab.response);
+    }
+
+    function renderTabsBar() {
+      const container = document.getElementById('tabsContainer');
+      container.innerHTML = state.tabs.map(tab => {
+        const isActive = tab.id === state.activeTabId;
+        const mStyle = METHOD_COLORS[tab.data.method] || METHOD_COLORS.GET;
+        return `
+          <div onclick="switchTab('${tab.id}')" class="group flex items-center gap-2 px-3 py-1.5 rounded-t-xl text-xs cursor-pointer transition max-w-[210px] shrink-0 border-t-2 ${
+            isActive
+              ? 'bg-white dark:bg-turkcell-darkPanel border-turkcell-yellow text-turkcell-navy dark:text-white font-bold shadow-xs'
+              : 'bg-transparent border-transparent text-slate-500 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/60 font-medium'
+          }">
+            <span class="font-mono text-[10px] font-extrabold ${mStyle.text}">${tab.data.method}</span>
+            <span class="truncate">${escapeHtml(tab.data.title)}</span>
+            ${tab.dirty ? '<span class="w-1.5 h-1.5 rounded-full bg-turkcell-yellow shrink-0" title="Kaydedilmemiş değişiklik"></span>' : ''}
+            <button onclick="closeTab(event, '${tab.id}')" class="ml-auto p-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-white opacity-70 group-hover:opacity-100 transition">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * 3. DEĞİŞKEN ÇÖZÜMLEME VE URL SENKRONİZASYONU
+     *************************************************************************/
+    function resolveVariables(text) {
+      if (!text) return '';
+      const env = state.environments[state.activeEnv];
+      if (!env || !env.vars) return text;
+
+      return text.replace(/\{\{([a-zA-Z0-9_.-]+)\}\}/g, (match, varName) => {
+        const found = env.vars.find(v => v.enabled && v.key.trim() === varName.trim());
+        return found ? found.value : match;
+      });
+    }
+
+    function updateUrlHighlightOverlay(rawUrl) {
+      const overlay = document.getElementById('urlHighlightOverlay');
+      const tooltipText = document.getElementById('resolvedUrlPreviewText');
+      if (!overlay) return;
+
+      const env = state.environments[state.activeEnv];
+      const activeKeys = new Set((env?.vars || []).filter(v => v.enabled).map(v => v.key));
+
+      const escaped = escapeHtml(rawUrl);
+      const highlighted = escaped.replace(/(\{\{[a-zA-Z0-9_.-]+\}\})/g, (match) => {
+        const keyName = match.slice(2, -2);
+        const isDefined = activeKeys.has(keyName);
+        return isDefined
+          ? `<span class="bg-turkcell-yellow/35 text-turkcell-navy dark:bg-turkcell-yellow/25 dark:text-turkcell-yellow font-bold rounded px-0.5">${match}</span>`
+          : `<span class="bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold rounded px-0.5">${match}</span>`;
+      });
+
+      overlay.innerHTML = highlighted || `<span class="text-slate-400 font-sans">İstek URL'sini girin...</span>`;
+      if (tooltipText) {
+        tooltipText.textContent = resolveVariables(rawUrl) || '(Boş URL)';
+      }
+    }
+
+    function handleUrlInput(newUrl) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.data.url = newUrl;
+      tab.dirty = true;
+      updateUrlHighlightOverlay(newUrl);
+      syncParamsFromUrl(newUrl);
+      renderTabsBar();
+    }
+
+    function syncParamsFromUrl(urlStr) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      const qIndex = urlStr.indexOf('?');
+      if (qIndex === -1) {
+        // Sadece kapalı (disabled) parametreleri koru
+        tab.data.params = tab.data.params.filter(p => !p.enabled);
+      } else {
+        const queryPart = urlStr.slice(qIndex + 1);
+        const pairs = queryPart.split('&').filter(Boolean);
+        const existingDescMap = {};
+        tab.data.params.forEach(p => { if (p.key) existingDescMap[p.key] = p.desc || ''; });
+
+        const parsedEnabled = pairs.map(pair => {
+          const eqIdx = pair.indexOf('=');
+          const k = eqIdx === -1 ? decodeURIComponentSafe(pair) : decodeURIComponentSafe(pair.slice(0, eqIdx));
+          const v = eqIdx === -1 ? '' : decodeURIComponentSafe(pair.slice(eqIdx + 1));
+          return { enabled: true, key: k, value: v, desc: existingDescMap[k] || '' };
+        });
+        const disabledParams = tab.data.params.filter(p => !p.enabled);
+        tab.data.params = [...parsedEnabled, ...disabledParams];
+      }
+
+      updateSubTabBadges();
+      if (state.activeReqSubTab === 'params') {
+        renderReqSubTabContent();
+      }
+    }
+
+    function syncUrlFromParams() {
+      const tab = getActiveTab();
+      if (!tab) return;
+      const baseUrl = tab.data.url.split('?')[0];
+      const activeParams = tab.data.params.filter(p => p.enabled && p.key.trim() !== '');
+      if (activeParams.length === 0) {
+        tab.data.url = baseUrl;
+      } else {
+        const qs = activeParams.map(p => `${p.key.trim()}=${p.value}`).join('&');
+        tab.data.url = `${baseUrl}?${qs}`;
+      }
+      tab.dirty = true;
+      document.getElementById('urlInput').value = tab.data.url;
+      updateUrlHighlightOverlay(tab.data.url);
+      updateSubTabBadges();
+      renderTabsBar();
+    }
+
+    function decodeURIComponentSafe(str) {
+      try { return decodeURIComponent(str); } catch { return str; }
+    }
+
+    function handleMethodChange(newMethod) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.data.method = newMethod;
+      tab.dirty = true;
+      applyMethodSelectStyle(newMethod);
+      renderTabsBar();
+    }
+
+    function applyMethodSelectStyle(method) {
+      const sel = document.getElementById('methodSelect');
+      sel.className = 'appearance-none bg-transparent font-mono text-xs font-extrabold pl-3.5 pr-8 py-2.5 focus:outline-none cursor-pointer ' + (METHOD_COLORS[method]?.text || 'text-turkcell-blue');
+    }
+
+    function updateActiveTabTitle(newTitle) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.data.title = newTitle.trim() || 'Adsız İstek';
+      tab.dirty = true;
+      renderTabsBar();
+    }
+
+    function saveActiveRequest() {
+      const tab = getActiveTab();
+      if (!tab) return;
+
+      let targetCol = state.collections.find(c => c.id === tab.collectionId);
+      if (!targetCol) {
+        targetCol = state.collections[0];
+        tab.collectionId = targetCol.id;
+      }
+
+      const existingIdx = targetCol.items.findIndex(i => i.id === tab.data.id);
+      if (existingIdx !== -1) {
+        targetCol.items[existingIdx] = deepClone(tab.data);
+      } else {
+        targetCol.items.push(deepClone(tab.data));
+        tab.sourceReqId = tab.data.id;
+      }
+
+      tab.dirty = false;
+      renderTabsBar();
+      renderSidebar();
+      showToast(`"${tab.data.title}" koleksiyona kaydedildi.`, 'success');
+    }
+
+    /*************************************************************************
+     * 4. İSTEK ALT SEKMELERİ (PARAMS, AUTH, HEADERS, BODY, TESTLER)
+     *************************************************************************/
+    function switchReqSubTab(subTab) {
+      state.activeReqSubTab = subTab;
+      document.querySelectorAll('.req-subtab').forEach(btn => {
+        btn.classList.remove('border-turkcell-blue', 'text-turkcell-blue', 'dark:text-turkcell-cyan', 'font-bold');
+        btn.classList.add('border-transparent', 'text-slate-500', 'dark:text-slate-400', 'font-semibold');
+      });
+      const activeBtn = document.getElementById('reqSubTab-' + subTab);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400', 'font-semibold');
+        activeBtn.classList.add('border-turkcell-blue', 'text-turkcell-blue', 'dark:text-turkcell-cyan', 'font-bold');
+      }
+      renderReqSubTabContent();
+    }
+
+    function updateSubTabBadges() {
+      const tab = getActiveTab();
+      if (!tab) return;
+
+      const activeParamsCount = tab.data.params.filter(p => p.enabled && p.key).length;
+      document.getElementById('badge-params').textContent = activeParamsCount;
+
+      const authBadge = document.getElementById('badge-auth');
+      if (tab.data.auth.type !== 'none') authBadge.classList.remove('hidden');
+      else authBadge.classList.add('hidden');
+
+      const activeHeadersCount = tab.data.headers.filter(h => h.enabled && h.key).length;
+      document.getElementById('badge-headers').textContent = activeHeadersCount;
+
+      const bodyBadge = document.getElementById('badge-body');
+      if (tab.data.bodyMode !== 'none') bodyBadge.classList.remove('hidden');
+      else bodyBadge.classList.add('hidden');
+
+      const activeTestsCount = tab.data.tests.filter(t => t.enabled).length;
+      document.getElementById('badge-tests').textContent = activeTestsCount;
+    }
+
+    function renderReqSubTabContent() {
+      const tab = getActiveTab();
+      const container = document.getElementById('reqSubTabContent');
+      if (!tab || !container) return;
+
+      const sub = state.activeReqSubTab;
+
+      // 1. PARAMS SEKMESİ
+      if (sub === 'params') {
+        container.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sorgu Parametreleri (Query Params)</span>
+              <button onclick="addKeyValueRow('params')" class="text-xs font-bold text-turkcell-blue dark:text-turkcell-cyan hover:underline">+ Parametre Ekle</button>
+            </div>
+            ${renderKeyValueTable('params', tab.data.params)}
+          </div>
+        `;
+      }
+
+      // 2. AUTHORIZATION SEKMESİ
+      else if (sub === 'auth') {
+        const auth = tab.data.auth;
+        let fieldsHtml = '';
+        if (auth.type === 'none') {
+          fieldsHtml = `<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 dark:text-slate-400">Bu istek için herhangi bir yetkilendirme başlığı eklenmeyecek.</div>`;
+        } else if (auth.type === 'bearer') {
+          fieldsHtml = `
+            <div class="space-y-2 max-w-lg">
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">Bearer Token</label>
+              <input type="text" value="${escapeHtml(auth.token)}" oninput="updateAuthField('token', this.value)" placeholder="{{bearer_token}} veya JWT anahtarı" class="w-full rounded-xl bg-slate-50 dark:bg-turkcell-darkElevated border border-slate-200 dark:border-slate-700 px-3 py-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-turkcell-blue" />
+              <p class="text-[11px] text-slate-400">İstek gönderilirken otomatik olarak <code class="font-mono text-turkcell-blue dark:text-turkcell-cyan">Authorization: Bearer &lt;token&gt;</code> başlığı eklenir.</p>
+            </div>
+          `;
+        } else if (auth.type === 'basic') {
+          fieldsHtml = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Kullanıcı Adı</label>
+                <input type="text" value="${escapeHtml(auth.username)}" oninput="updateAuthField('username', this.value)" placeholder="Kullanıcı adı" class="w-full rounded-xl bg-slate-50 dark:bg-turkcell-darkElevated border border-slate-200 dark:border-slate-700 px-3 py-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-turkcell-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Parola</label>
+                <input type="password" value="${escapeHtml(auth.password)}" oninput="updateAuthField('password', this.value)" placeholder="••••••••" class="w-full rounded-xl bg-slate-50 dark:bg-turkcell-darkElevated border border-slate-200 dark:border-slate-700 px-3 py-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-turkcell-blue" />
+              </div>
+            </div>
+          `;
+        } else if (auth.type === 'apikey') {
+          fieldsHtml = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Başlık Anahtarı (Key)</label>
+                <input type="text" value="${escapeHtml(auth.apiKeyName)}" oninput="updateAuthField('apiKeyName', this.value)" placeholder="X-API-Key" class="w-full rounded-xl bg-slate-50 dark:bg-turkcell-darkElevated border border-slate-200 dark:border-slate-700 px-3 py-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-turkcell-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Değer (Value)</label>
+                <input type="text" value="${escapeHtml(auth.apiKeyValue)}" oninput="updateAuthField('apiKeyValue', this.value)" placeholder="{{api_key}}" class="w-full rounded-xl bg-slate-50 dark:bg-turkcell-darkElevated border border-slate-200 dark:border-slate-700 px-3 py-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-turkcell-blue" />
+              </div>
+            </div>
+          `;
+        }
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Yetkilendirme Türü:</label>
+              <select onchange="updateAuthField('type', this.value)" class="rounded-xl bg-slate-100 dark:bg-turkcell-darkElevated border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-turkcell-blue">
+                <option value="none" ${auth.type === 'none' ? 'selected' : ''}>Yetkilendirme Yok</option>
+                <option value="bearer" ${auth.type === 'bearer' ? 'selected' : ''}>Bearer Token</option>
+                <option value="basic" ${auth.type === 'basic' ? 'selected' : ''}>Basic Auth</option>
+                <option value="apikey" ${auth.type === 'apikey' ? 'selected' : ''}>API Key</option>
+              </select>
+            </div>
+            ${fieldsHtml}
+          </div>
+        `;
+      }
+
+      // 3. HEADERS SEKMESİ
+      else if (sub === 'headers') {
+        container.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">İstek Başlıkları (Request Headers)</span>
+              <button onclick="addKeyValueRow('headers')" class="text-xs font-bold text-turkcell-blue dark:text-turkcell-cyan hover:underline">+ Başlık Ekle</button>
+            </div>
+            ${renderKeyValueTable('headers', tab.data.headers)}
+          </div>
+        `;
+      }
+
+      // 4. BODY SEKMESİ
+      else if (sub === 'body') {
+        const mode = tab.data.bodyMode;
+        const isJsonValid = checkJsonValidity(resolveVariables(tab.data.bodyRaw));
+        const lines = (tab.data.bodyRaw || '').split('\n').length;
+        const lineNumbersHtml = Array.from({ length: Math.max(lines, 6) }, (_, i) => `<div>${i + 1}</div>`).join('');
+
+        container.innerHTML = `
+          <div class="space-y-3 h-full flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div class="flex items-center gap-3 text-xs">
+                ${['none', 'json', 'form-data', 'urlencoded', 'raw'].map(m => {
+                  const labels = { none: 'none', json: 'JSON', 'form-data': 'form-data', urlencoded: 'x-www-form-urlencoded', raw: 'raw' };
+                  return `
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold ${mode === m ? 'text-turkcell-blue dark:text-turkcell-cyan' : 'text-slate-500 dark:text-slate-400'}">
+                      <input type="radio" name="bodyModeRadio" value="${m}" ${mode === m ? 'checked' : ''} onchange="changeBodyMode('${m}')" class="accent-turkcell-blue" />
+                      <span>${labels[m]}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+
+              ${mode === 'json' ? `
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isJsonValid ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">
+                    ${isJsonValid ? '✓ Geçerli JSON' : '✕ JSON Sözdizimi Hatası'}
+                  </span>
+                  <button onclick="beautifyJsonBody()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-turkcell-blue/10 text-turkcell-blue dark:bg-turkcell-cyan/15 dark:text-turkcell-cyan hover:bg-turkcell-blue/20 transition">
+                    JSON Güzelleştir
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            ${mode === 'none' ? `
+              <div class="p-6 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-center text-xs text-slate-400">
+                Bu istekte gövde (Body) verisi gönderilmiyor.
+              </div>
+            ` : `
+              <div class="flex-1 min-h-[120px] flex rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#091229] overflow-hidden font-mono text-xs">
+                <div id="bodyLineNumbers" class="py-3 px-2.5 bg-slate-100/80 dark:bg-slate-900/80 text-slate-400 select-none text-right leading-5 border-r border-slate-200/70 dark:border-slate-800">
+                  ${lineNumbersHtml}
+                </div>
+                <textarea id="bodyRawTextarea" spellcheck="false" oninput="handleBodyRawChange(this.value)" onscroll="document.getElementById('bodyLineNumbers').scrollTop = this.scrollTop" class="flex-1 p-3 bg-transparent text-slate-800 dark:text-slate-100 leading-5 resize-none focus:outline-none">${escapeHtml(tab.data.bodyRaw)}</textarea>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // 5. TESTLER SEKMESİ
+      else if (sub === 'tests') {
+        container.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Otomatik Yanıt Doğrulama Kuralları</span>
+                <p class="text-[11px] text-slate-500">Yanıt geldiğinde bu kontroller otomatik çalıştırılır.</p>
+              </div>
+              <button onclick="addTestRule()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-turkcell-blue/10 text-turkcell-blue dark:bg-turkcell-cyan/15 dark:text-turkcell-cyan hover:bg-turkcell-blue/20 transition">+ Test Kuralı Ekle</button>
+            </div>
+
+            <div class="space-y-2">
+              ${tab.data.tests.map((rule, idx) => `
+                <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-turkcell-darkElevated border border-slate-200/80 dark:border-slate-700 text-xs">
+                  <input type="checkbox" ${rule.enabled ? 'checked' : ''} onchange="updateTestRule(${idx}, 'enabled', this.checked)" class="accent-turkcell-blue w-4 h-4 rounded cursor-pointer" />
+                  <input type="text" value="${escapeHtml(rule.name)}" onchange="updateTestRule(${idx}, 'name', this.value)" class="flex-1 min-w-[160px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 font-semibold focus:outline-none" />
+                  <select onchange="updateTestRule(${idx}, 'type', this.value)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 font-mono text-[11px]">
+                    <option value="status" ${rule.type === 'status' ? 'selected' : ''}>Status Kodu ==</option>
+                    <option value="latency" ${rule.type === 'latency' ? 'selected' : ''}>Süre (ms) &lt;</option>
+                    <option value="jsonField" ${rule.type === 'jsonField' ? 'selected' : ''}>JSON Alanı Var</option>
+                  </select>
+                  <input type="text" value="${escapeHtml(rule.expected)}" onchange="updateTestRule(${idx}, 'expected', this.value)" class="w-28 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 font-mono text-[11px] focus:outline-none" />
+                  <button onclick="removeTestRule(${idx})" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Kuralı Sil">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderKeyValueTable(listType, rows) {
+      return `
+        <div class="border border-slate-200/90 dark:border-slate-700 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/70 text-[11px] font-bold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                <th class="py-2 px-2.5 w-9 text-center">✓</th>
+                <th class="py-2 px-2.5">Anahtar (Key)</th>
+                <th class="py-2 px-2.5">Değer (Value)</th>
+                <th class="py-2 px-2.5 hidden sm:table-cell">Açıklama</th>
+                <th class="py-2 px-2.5 w-10 text-center">Sil</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-xs font-mono">
+              ${rows.length === 0 ? `
+                <tr><td colspan="5" class="py-4 text-center font-sans text-xs text-slate-400">Henüz kayıt eklenmedi.</td></tr>
+              ` : rows.map((row, i) => `
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                  <td class="py-1.5 px-2.5 text-center">
+                    <input type="checkbox" ${row.enabled ? 'checked' : ''} onchange="updateKeyValueRow('${listType}', ${i}, 'enabled', this.checked)" class="accent-turkcell-blue w-3.5 h-3.5 rounded cursor-pointer" />
+                  </td>
+                  <td class="py-1.5 px-2.5">
+                    <input type="text" value="${escapeHtml(row.key)}" placeholder="Anahtar" oninput="updateKeyValueRow('${listType}', ${i}, 'key', this.value)" class="w-full bg-transparent focus:outline-none text-slate-800 dark:text-slate-100" />
+                  </td>
+                  <td class="py-1.5 px-2.5">
+                    <input type="text" value="${escapeHtml(row.value)}" placeholder="Değer" oninput="updateKeyValueRow('${listType}', ${i}, 'value', this.value)" class="w-full bg-transparent focus:outline-none text-turkcell-blue dark:text-turkcell-cyan" />
+                  </td>
+                  <td class="py-1.5 px-2.5 hidden sm:table-cell font-sans">
+                    <input type="text" value="${escapeHtml(row.desc || '')}" placeholder="Açıklama (isteğe bağlı)" oninput="updateKeyValueRow('${listType}', ${i}, 'desc', this.value)" class="w-full bg-transparent focus:outline-none text-slate-400 text-[11px]" />
+                  </td>
+                  <td class="py-1.5 px-2.5 text-center">
+                    <button onclick="removeKeyValueRow('${listType}', ${i})" class="text-slate-400 hover:text-rose-500 transition">×</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function addKeyValueRow(listType) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.data[listType].push({ enabled: true, key: '', value: '', desc: '' });
+      tab.dirty = true;
+      renderReqSubTabContent();
+      updateSubTabBadges();
+      renderTabsBar();
+    }
+
+    function updateKeyValueRow(listType, index, field, val) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.data[listType][index][field] = val;
+      tab.dirty = true;
+      if (listType === 'params') {
+        syncUrlFromParams();
+      } else {
+        updateSubTabBadges();
+        renderTabsBar();
+      }
+    }
+
+    function removeKeyValueRow(listType, index) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.data[listType].splice(index, 1);
+      tab.dirty = true;
+      if (listType === 'params') {
+        syncUrlFromParams();
+      }
+      renderReqSubTabContent();
+      updateSubTabBadges();
+      renderTabsBar();
+    }
+
+    function updateAuthField(field, val) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.data.auth[field] = val;
+      tab.dirty = true;
+      updateSubTabBadges();
+      renderTabsBar();
+      if (field === 'type') renderReqSubTabContent();
+    }
+
+    function changeBodyMode(mode) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.data.bodyMode = mode;
+      tab.dirty = true;
+      updateSubTabBadges();
+      renderTabsBar();
+      renderReqSubTabContent();
+    }
+
+    function handleBodyRawChange(val) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.data.bodyRaw = val;
+      tab.dirty = true;
+      const lines = val.split('\n').length;
+      const lineEl = document.getElementById('bodyLineNumbers');
+      if (lineEl) {
+        lineEl.innerHTML = Array.from({ length: Math.max(lines, 6) }, (_, i) => `<div>${i + 1}</div>`).join('');
+      }
+    }
+
+    function beautifyJsonBody() {
+      const tab = getActiveTab();
+      if (!tab) return;
+      try {
+        // Değişkenleri koruyarak biçimlendirmeyi dene
+        const raw = tab.data.bodyRaw;
+        const placeholderMap = {};
+        let idx = 0;
+        const safeStr = raw.replace(/"\{\{([^}]+)\}\}"/g, (m) => {
+          const token = `"__VAR_${idx++}__"`;
+          placeholderMap[token] = m;
+          return token;
+        });
+        const parsed = JSON.parse(safeStr);
+        let formatted = JSON.stringify(parsed, null, 2);
+        Object.entries(placeholderMap).forEach(([token, orig]) => {
+          formatted = formatted.replace(token, orig);
+        });
+        tab.data.bodyRaw = formatted;
+        renderReqSubTabContent();
+        showToast('JSON gövdesi biçimlendirildi.', 'success');
+      } catch (err) {
+        showToast('Geçersiz JSON formatı: ' + err.message, 'error');
+      }
+    }
+
+    function checkJsonValidity(str) {
+      if (!str || !str.trim()) return true;
+      try {
+        JSON.parse(str);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function addTestRule() {
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.data.tests.push({ id: 't-' + Date.now(), enabled: true, name: 'Yeni Doğrulama Kuralı', type: 'status', expected: '200' });
+      renderReqSubTabContent();
+      updateSubTabBadges();
+    }
+
+    function updateTestRule(idx, field, val) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.data.tests[idx][field] = val;
+      updateSubTabBadges();
+    }
+
+    function removeTestRule(idx) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.data.tests.splice(idx, 1);
+      renderReqSubTabContent();
+      updateSubTabBadges();
+    }
+
+    /*************************************************************************
+     * 5. ÇALIŞTIRMA MOTORU (GERÇEK HTTP FETCH + TURKCELL GATEWAY SIMÜLATÖRÜ)
+     *************************************************************************/
+    async function sendRequest() {
+      const tab = getActiveTab();
+      if (!tab) return;
+
+      const sendBtn = document.getElementById('sendBtn');
+      const sendIcon = document.getElementById('sendIcon');
+      const sendSpinner = document.getElementById('sendSpinner');
+      const sendBtnText = document.getElementById('sendBtnText');
+
+      sendBtn.disabled = true;
+      sendIcon.classList.add('hidden');
+      sendSpinner.classList.remove('hidden');
+      sendBtnText.textContent = 'Gönderiliyor...';
+
+      const resolvedUrl = resolveVariables(tab.data.url.trim());
+      const method = tab.data.method;
+
+      // Başlıkları derle
+      const compiledHeaders = {};
+      tab.data.headers.filter(h => h.enabled && h.key.trim()).forEach(h => {
+        compiledHeaders[h.key.trim()] = resolveVariables(h.value);
+      });
+
+      // Authorization enjekte et
+      const auth = tab.data.auth;
+      if (auth.type === 'bearer' && auth.token) {
+        compiledHeaders['Authorization'] = `Bearer ${resolveVariables(auth.token)}`;
+      } else if (auth.type === 'basic' && (auth.username || auth.password)) {
+        compiledHeaders['Authorization'] = `Basic ${btoa(resolveVariables(auth.username) + ':' + resolveVariables(auth.password))}`;
+      } else if (auth.type === 'apikey' && auth.apiKeyName) {
+        compiledHeaders[auth.apiKeyName] = resolveVariables(auth.apiKeyValue);
+      }
+
+      const resolvedBody = tab.data.bodyMode !== 'none' ? resolveVariables(tab.data.bodyRaw) : null;
+      const startTime = performance.now();
+
+      let responseObj = null;
+
+      // Turkcell sanal ağ geçidi uç noktası mı yoksa gerçek harici HTTP URL mi kontrol et
+      const isTurkcellGateway = resolvedUrl.includes('turkcell.com.tr') || resolvedUrl.startsWith('{{base_url}}');
+
+      try {
+        if (isTurkcellGateway) {
+          responseObj = await simulateTurkcellGateway(method, resolvedUrl, compiledHeaders, resolvedBody);
+        } else {
+          // Gerçek tarayıcı fetch() isteği
+          const fetchOpts = { method, headers: compiledHeaders };
+          if (!['GET', 'HEAD'].includes(method) && resolvedBody) {
+            fetchOpts.body = resolvedBody;
+          }
+          const res = await fetch(resolvedUrl, fetchOpts);
+          const endTime = performance.now();
+          const totalMs = Math.max(12, Math.round(endTime - startTime));
+          const rawText = await res.text();
+          const byteSize = new Blob([rawText]).size;
+
+          const resHeaders = {};
+          res.headers.forEach((v, k) => { resHeaders[k] = v; });
+
+          let parsedJson = null;
+          try { parsedJson = JSON.parse(rawText); } catch {}
+
+          responseObj = {
+            status: res.status,
+            statusText: res.statusText || getStatusText(res.status),
+            latencyMs: totalMs,
+            sizeBytes: byteSize,
+            headers: resHeaders,
+            rawText,
+            parsedJson,
+            timing: buildTimingBreakdown(totalMs)
+          };
+        }
+      } catch (err) {
+        const endTime = performance.now();
+        const totalMs = Math.max(8, Math.round(endTime - startTime));
+        const errorPayload = {
+          error: true,
+          message: 'Ağ veya CORS Bağlantı Hatası',
+          detail: err.message || 'Hedef sunucuya ulaşılamadı veya tarayıcı CORS politikası isteği engelledi.',
+          suggestion: 'Canlı test için "https://jsonplaceholder.typicode.com/users" veya Turkcell uç noktalarını deneyebilirsiniz.',
+          url: resolvedUrl
+        };
+        const rawText = JSON.stringify(errorPayload, null, 2);
+        responseObj = {
+          status: 0,
+          statusText: 'Bağlantı Hatası',
+          latencyMs: totalMs,
+          sizeBytes: new Blob([rawText]).size,
+          headers: { 'X-Elci-Client-Error': 'CORS_OR_NETWORK_FAILURE' },
+          rawText,
+          parsedJson: errorPayload,
+          timing: buildTimingBreakdown(totalMs)
+        };
+      }
+
+      // Otomatik Test Kurallarını Çalıştır
+      responseObj.testResults = evaluateTestRules(tab.data.tests, responseObj);
+
+      tab.response = responseObj;
+
+      // Geçmişe (History) kaydet
+      state.history.unshift({
+        id: 'hist-' + Date.now(),
+        timestamp: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        method,
+        url: resolvedUrl,
+        status: responseObj.status,
+        latencyMs: responseObj.latencyMs,
+        requestSnapshot: deepClone(tab.data)
+      });
+
+      // UI Güncelle
+      sendBtn.disabled = false;
+      sendIcon.classList.remove('hidden');
+      sendSpinner.classList.add('hidden');
+      sendBtnText.textContent = 'Gönder';
+
+      renderResponsePanel(responseObj);
+      if (state.sidebarRail === 'history') renderSidebar();
+    }
+
+    function simulateTurkcellGateway(method, url, reqHeaders, bodyStr) {
+      return new Promise((resolve) => {
+        const simulatedLatency = Math.floor(Math.random() * 48) + 36; // 36ms - 84ms
+        setTimeout(() => {
+          const traceId = 'trc-' + Math.random().toString(36).substring(2, 10) + '-' + Date.now().toString(36);
+          const env = state.environments[state.activeEnv];
+          const msisdn = env?.vars.find(v => v.key === 'msisdn')?.value || '905321000001';
+
+          let status = 200;
+          let payload = {};
+
+          if (url.includes('/subscribers/') && url.includes('/profile')) {
+            payload = {
+              status: 'SUCCESS',
+              traceId,
+              subscriber: {
+                msisdn,
+                fullName: 'Ahmet Yılmaz',
+                segment: 'TURKCELL_PLATINUM_BLACK',
+                simType: 'eSIM 5G Ready',
+                status: 'ACTIVE',
+                remainingQuota: {
+                  internetGB: 42.8,
+                  voiceMinutes: 1850,
+                  smsCount: 980,
+                  bipFreeDataGB: 15.0
+                },
+                activePackages: [
+                  { code: 'PLT_50GB', name: 'Platinum 50 GB Paketi', renewalDate: '2026-12-18T00:00:00+03:00' },
+                  { code: 'FIZY_PREM', name: 'fizy Premium Üyelik', renewalDate: '2026-12-18T00:00:00+03:00' }
+                ]
+              }
+            };
+          } else if (url.includes('/paycell/transactions/init')) {
+            status = 201;
+            let parsedReq = {};
+            try { parsedReq = JSON.parse(bodyStr || '{}'); } catch {}
+            payload = {
+              status: 'CREATED',
+              traceId,
+              transactionId: 'PYC-' + Math.floor(100000000 + Math.random() * 900000000),
+              merchantCode: parsedReq.merchantCode || 'TRC_DIGITAL_01',
+              msisdn: parsedReq.msisdn || msisdn,
+              amount: parsedReq.amount || 249.90,
+              currency: parsedReq.currency || 'TRY',
+              approvalCode: 'ELCI-' + Math.floor(100000 + Math.random() * 900000),
+              timestamp: new Date().toISOString()
+            };
+          } else if (url.includes('/bip/messages/send')) {
+            payload = {
+              status: 'DELIVERED',
+              traceId,
+              messageId: 'bip_msg_' + Date.now(),
+              channel: 'ELCI_NOTIFY_BOT',
+              recipientMsisdn: msisdn,
+              deliveryState: 'READ_RECEIPT_ENABLED',
+              sentAt: new Date().toISOString()
+            };
+          } else if (url.includes('/quotas/update')) {
+            payload = {
+              status: 'UPDATED',
+              traceId,
+              updatedQuota: {
+                msisdn,
+                quotaType: 'SUPERONLINE_FIBER_BOOST',
+                newSpeedMbps: 1000,
+                validUntil: new Date(Date.now() + 86400000).toISOString()
+              }
+            };
+          } else if (url.includes('/auth/session') && method === 'DELETE') {
+            payload = {
+              status: 'REVOKED',
+              traceId,
+              message: 'Oturum belirteci Turkcell API Ağ Geçidi üzerinde başarıyla iptal edildi.'
+            };
+          } else {
+            payload = {
+              status: 'OK',
+              traceId,
+              gateway: 'Turkcell API Gateway (elçi OpenAPI Engine)',
+              method,
+              resolvedUrl: url,
+              timestamp: new Date().toISOString()
+            };
+          }
+
+          const rawText = JSON.stringify(payload, null, 2);
+          resolve({
+            status,
+            statusText: getStatusText(status),
+            latencyMs: simulatedLatency,
+            sizeBytes: new Blob([rawText]).size,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'X-Turkcell-Gateway': 'trc-apigw-ist-02',
+              'X-Elci-Trace-Id': traceId,
+              'RateLimit-Limit': '1000',
+              'RateLimit-Remaining': '994',
+              'Cache-Control': 'no-store'
+            },
+            rawText,
+            parsedJson: payload,
+            timing: buildTimingBreakdown(simulatedLatency)
+          });
+        }, simulatedLatency);
+      });
+    }
+
+    function evaluateTestRules(rules, resObj) {
+      return rules.filter(r => r.enabled).map(rule => {
+        let passed = false;
+        let actualDesc = '';
+
+        if (rule.type === 'status') {
+          passed = String(resObj.status) === String(rule.expected).trim();
+          actualDesc = `Alınan: ${resObj.status}`;
+        } else if (rule.type === 'latency') {
+          const limit = Number(rule.expected) || 500;
+          passed = resObj.latencyMs < limit;
+          actualDesc = `Ölçülen: ${resObj.latencyMs} ms`;
+        } else if (rule.type === 'jsonField') {
+          const field = rule.expected.trim();
+          passed = resObj.parsedJson !== null && (field in resObj.parsedJson);
+          actualDesc = passed ? `"${field}" alanı bulundu` : `"${field}" alanı bulunamadı`;
+        }
+
+        return { name: rule.name, passed, actualDesc };
+      });
+    }
+
+    function buildTimingBreakdown(totalMs) {
+      const dns = Math.max(2, Math.round(totalMs * 0.14));
+      const tcp = Math.max(4, Math.round(totalMs * 0.24));
+      const ttfb = Math.max(8, Math.round(totalMs * 0.48));
+      const download = Math.max(2, totalMs - dns - tcp - ttfb);
+      return { dns, tcp, ttfb, download, total: totalMs };
+    }
+
+    function getStatusText(code) {
+      const map = { 200: 'OK', 201: 'Created', 204: 'No Content', 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 500: 'Internal Server Error' };
+      return map[code] || '';
+    }
+
+    /*************************************************************************
+     * 6. YANIT GÖRÜNTÜLEYİCİ (COLLAPSIBLE JSON, HEADERS, TESTLER, ZAMANLAMA)
+     *************************************************************************/
+    function switchResSubTab(subTab) {
+      state.activeResSubTab = subTab;
+      document.querySelectorAll('.res-subtab').forEach(btn => {
+        btn.classList.remove('bg-turkcell-blue/10', 'text-turkcell-blue', 'dark:bg-turkcell-cyan/15', 'dark:text-turkcell-cyan', 'font-bold');
+        btn.classList.add('text-slate-500', 'dark:text-slate-400', 'font-semibold');
+      });
+      const activeBtn = document.getElementById('resSubTab-' + subTab);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-500', 'dark:text-slate-400', 'font-semibold');
+        activeBtn.classList.add('bg-turkcell-blue/10', 'text-turkcell-blue', 'dark:bg-turkcell-cyan/15', 'dark:text-turkcell-cyan', 'font-bold');
+      }
+      const tab = getActiveTab();
+      renderResponsePanel(tab ? tab.response : null);
+    }
+
+    function setResponseFormat(fmt) {
+      state.responseFormat = fmt;
+      const prettyBtn = document.getElementById('btnPrettyMode');
+      const rawBtn = document.getElementById('btnRawMode');
+      if (fmt === 'pretty') {
+        prettyBtn.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 text-turkcell-navy dark:text-white shadow-xs transition';
+        rawBtn.className = 'px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 transition';
+      } else {
+        rawBtn.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 text-turkcell-navy dark:text-white shadow-xs transition';
+        prettyBtn.className = 'px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 transition';
+      }
+      const tab = getActiveTab();
+      renderResponsePanel(tab ? tab.response : null);
+    }
+
+    function filterResponseContent(query) {
+      state.responseSearch = query;
+      const tab = getActiveTab();
+      renderResponsePanel(tab ? tab.response : null);
+    }
+
+    function renderResponsePanel(res) {
+      const metaBar = document.getElementById('responseMetaBar');
+      const toolbar = document.getElementById('responseToolbar');
+      const bodyContainer = document.getElementById('responseBodyContainer');
+      const headersCountEl = document.getElementById('resHeadersCount');
+      const testsBadgeEl = document.getElementById('resTestsBadge');
+
+      if (!res) {
+        metaBar.innerHTML = `<span class="text-xs text-slate-400 dark:text-slate-500 font-medium">Yanıt bekleniyor...</span>`;
+        toolbar.classList.add('hidden');
+        headersCountEl.textContent = '0';
+        testsBadgeEl.classList.add('hidden');
+        bodyContainer.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto py-6">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-turkcell-navy via-turkcell-blue to-turkcell-cyan flex items-center justify-center text-white shadow-lg mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <h3 class="font-sans text-sm font-bold text-turkcell-navy dark:text-white">API İsteği Göndermeye Hazır</h3>
+            <p class="font-sans text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              Yukarıdaki <span class="font-bold text-turkcell-navy dark:text-turkcell-yellow">Gönder</span> butonuna tıklayarak Turkcell Dijital Servisler uç noktalarını veya gerçek açık kaynak HTTP servislerini test edin.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      // Meta Bar Rozetleri
+      const isOk = res.status >= 200 && res.status < 300;
+      const statusBadgeClass = isOk
+        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
+        : 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30';
+
+      const sizeFormatted = res.sizeBytes > 1024 ? `${(res.sizeBytes / 1024).toFixed(2)} KB` : `${res.sizeBytes} B`;
+
+      metaBar.innerHTML = `
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold border ${statusBadgeClass}">
+          ${res.status ? res.status + ' ' + res.statusText : res.statusText}
+        </span>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+          Süre: <strong class="text-turkcell-blue dark:text-turkcell-cyan">${res.latencyMs} ms</strong>
+        </span>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+          Boyut: <strong>${sizeFormatted}</strong>
+        </span>
+        <button onclick="copyResponseBody()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          <span>Yanıtı Kopyala</span>
+        </button>
+        <button onclick="downloadResponseJson()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-turkcell-navy dark:text-turkcell-cyan bg-turkcell-blue/10 hover:bg-turkcell-blue/20 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>JSON İndir</span>
+        </button>
+      `;
+
+      // Headers ve Test Sayaçları
+      const headerEntries = Object.entries(res.headers || {});
+      headersCountEl.textContent = headerEntries.length;
+
+      const passedTests = (res.testResults || []).filter(t => t.passed).length;
+      const totalTests = (res.testResults || []).length;
+      if (totalTests > 0) {
+        testsBadgeEl.classList.remove('hidden');
+        testsBadgeEl.textContent = `${passedTests}/${totalTests}`;
+        testsBadgeEl.className = passedTests === totalTests
+          ? 'px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono font-bold'
+          : 'px-1.5 py-0.2 rounded-full text-[10px] bg-rose-500/15 text-rose-600 dark:text-rose-400 font-mono font-bold';
+      } else {
+        testsBadgeEl.classList.add('hidden');
+      }
+
+      // Aktif Yanıt Sekmesine Göre İçerik
+      const sub = state.activeResSubTab;
+      if (sub === 'body') {
+        toolbar.classList.remove('hidden');
+        if (state.responseFormat === 'raw' || res.parsedJson === null) {
+          let displayText = escapeHtml(res.rawText);
+          if (state.responseSearch.trim()) {
+            const q = escapeRegex(escapeHtml(state.responseSearch.trim()));
+            displayText = displayText.replace(new RegExp(`(${q})`, 'gi'), '<mark class="bg-turkcell-yellow text-turkcell-navy rounded px-0.5">$1</mark>');
+          }
+          bodyContainer.innerHTML = `<pre class="whitespace-pre-wrap break-all leading-relaxed text-slate-800 dark:text-slate-100">${displayText}</pre>`;
+        } else {
+          // Katlanabilir (Collapsible) JSON Ağacı
+          bodyContainer.innerHTML = `<div class="leading-6 select-text">${renderCollapsibleJson(res.parsedJson, 0)}</div>`;
+        }
+      } else if (sub === 'headers') {
+        toolbar.classList.add('hidden');
+        bodyContainer.innerHTML = `
+          <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden font-sans">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                  <th class="py-2.5 px-3.5 w-1/3">Yanıt Başlığı (Header)</th>
+                  <th class="py-2.5 px-3.5">Değer</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-xs font-mono">
+                ${headerEntries.map(([k, v]) => `
+                  <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <td class="py-2 px-3.5 font-semibold text-turkcell-navy dark:text-turkcell-cyan">${escapeHtml(k)}</td>
+                    <td class="py-2 px-3.5 text-slate-700 dark:text-slate-200 break-all">${escapeHtml(v)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (sub === 'tests') {
+        toolbar.classList.add('hidden');
+        bodyContainer.innerHTML = `
+          <div class="space-y-2.5 font-sans">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Otomatik Doğrulama Sonuçları</span>
+              <span class="text-xs font-bold ${passedTests === totalTests ? 'text-emerald-600' : 'text-rose-600'}">${passedTests} / ${totalTests} Test Başarılı</span>
+            </div>
+            ${(res.testResults || []).map(tr => `
+              <div class="flex items-center justify-between p-3 rounded-xl border ${tr.passed ? 'bg-emerald-500/5 border-emerald-500/25' : 'bg-rose-500/5 border-rose-500/25'}">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${tr.passed ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'}">
+                    ${tr.passed ? 'GEÇTİ' : 'KALDI'}
+                  </span>
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${escapeHtml(tr.name)}</span>
+                </div>
+                <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(tr.actualDesc)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (sub === 'timing') {
+        toolbar.classList.add('hidden');
+        const t = res.timing;
+        const pDns = Math.round((t.dns / t.total) * 100);
+        const pTcp = Math.round((t.tcp / t.total) * 100);
+        const pTtfb = Math.round((t.ttfb / t.total) * 100);
+        const pDown = Math.max(5, 100 - pDns - pTcp - pTtfb);
+
+        bodyContainer.innerHTML = `
+          <div class="max-w-xl space-y-4 font-sans">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-turkcell-navy dark:text-white">İstek Yaşam Döngüsü ve Gecikme Dağılımı</span>
+              <span class="font-mono text-xs font-extrabold text-turkcell-blue dark:text-turkcell-cyan">Toplam: ${t.total} ms</span>
+            </div>
+
+            <!-- Görsel Yatay Zaman Çubuğu -->
+            <div class="h-4 w-full rounded-full overflow-hidden flex bg-slate-100 dark:bg-slate-800 p-0.5 gap-0.5">
+              <div style="width: ${pDns}%" class="bg-turkcell-navy rounded-l-full" title="DNS Çözümleme: ${t.dns} ms"></div>
+              <div style="width: ${pTcp}%" class="bg-turkcell-blue" title="TCP / TLS El Sıkışma: ${t.tcp} ms"></div>
+              <div style="width: ${pTtfb}%" class="bg-turkcell-cyan" title="Sunucu İşleme (TTFB): ${t.ttfb} ms"></div>
+              <div style="width: ${pDown}%" class="bg-turkcell-yellow rounded-r-full" title="İçerik İndirme: ${t.download} ms"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-turkcell-darkElevated flex items-center justify-between">
+                <span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-turkcell-navy"></span>DNS Çözümleme</span>
+                <span class="font-mono font-bold">${t.dns} ms</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-turkcell-darkElevated flex items-center justify-between">
+                <span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-turkcell-blue"></span>TCP / TLS Bağlantısı</span>
+                <span class="font-mono font-bold">${t.tcp} ms</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-turkcell-darkElevated flex items-center justify-between">
+                <span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-turkcell-cyan"></span>Sunucu İşleme (TTFB)</span>
+                <span class="font-mono font-bold">${t.ttfb} ms</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-turkcell-darkElevated flex items-center justify-between">
+                <span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-turkcell-yellow"></span>İçerik İndirme</span>
+                <span class="font-mono font-bold">${t.download} ms</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderCollapsibleJson(val, depth) {
+      const searchQ = state.responseSearch.trim().toLowerCase();
+      const highlightMatch = (str) => {
+        const esc = escapeHtml(str);
+        if (!searchQ) return esc;
+        return esc.replace(new RegExp(`(${escapeRegex(escapeHtml(searchQ))})`, 'gi'), '<mark class="bg-turkcell-yellow text-turkcell-navy rounded px-0.5">$1</mark>');
+      };
+
+      if (val === null) return `<span class="json-null">null</span>`;
+      if (typeof val === 'boolean') return `<span class="json-boolean">${val}</span>`;
+      if (typeof val === 'number') return `<span class="json-number">${val}</span>`;
+      if (typeof val === 'string') return `<span class="json-string">"${highlightMatch(val)}"</span>`;
+
+      const isArray = Array.isArray(val);
+      const entries = isArray ? val.map((v, i) => [i, v]) : Object.entries(val);
+      const openBracket = isArray ? '[' : '{';
+      const closeBracket = isArray ? ']' : '}';
+
+      if (entries.length === 0) {
+        return `<span class="text-slate-500">${openBracket}${closeBracket}</span>`;
+      }
+
+      const indent = (depth + 1) * 16;
+      const closingIndent = depth * 16;
+
+      const childrenHtml = entries.map(([k, v], idx) => {
+        const comma = idx < entries.length - 1 ? '<span class="text-slate-400">,</span>' : '';
+        const keyPart = isArray ? '' : `<span class="json-key">"${highlightMatch(String(k))}"</span><span class="text-slate-400">: </span>`;
+        return `<div style="padding-left: ${indent}px">${keyPart}${renderCollapsibleJson(v, depth + 1)}${comma}</div>`;
+      }).join('');
+
+      return `
+        <span class="json-node inline">
+          <span class="json-header inline-flex items-center">
+            <span onclick="this.closest('.json-node').classList.toggle('json-collapsed')" class="json-node-toggle text-slate-400 mr-0.5" title="Daralt / Genişlet">▾</span>
+            <span class="text-slate-500 font-bold">${openBracket}</span>
+            <span class="json-ellipsis text-slate-400 text-[11px] mx-1 px-1.5 rounded bg-slate-100 dark:bg-slate-800">... ${entries.length} öğe ...</span>
+          </span>
+          <div class="json-children">${childrenHtml}</div>
+          <span style="padding-left: ${depth > 0 ? 0 : closingIndent}px" class="text-slate-500 font-bold">${closeBracket}</span>
+        </span>
+      `;
+    }
+
+    /*************************************************************************
+     * 7. SOL SIDEBAR (KOLEKSİYONLAR, ORTAMLAR, GEÇMİŞ, KAYITLI YANITLAR)
+     *************************************************************************/
+    function switchSidebarRail(railName) {
+      state.sidebarRail = railName;
+      document.querySelectorAll('.rail-btn').forEach(btn => {
+        btn.classList.remove('bg-turkcell-blue', 'text-white', 'shadow-md');
+        btn.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-white/10');
+      });
+      const activeRail = document.getElementById('rail-' + railName);
+      if (activeRail) {
+        activeRail.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-white/10');
+        activeRail.classList.add('bg-turkcell-blue', 'text-white', 'shadow-md');
+      }
+      renderSidebar();
+    }
+
+    function filterSidebarItems(query) {
+      state.searchQuery = query.trim().toLowerCase();
+      const globalEl = document.getElementById('globalSearchInput');
+      const sideEl = document.getElementById('sidebarFilterInput');
+      if (globalEl && globalEl.value.toLowerCase() !== state.searchQuery) globalEl.value = query;
+      if (sideEl && sideEl.value.toLowerCase() !== state.searchQuery) sideEl.value = query;
+      renderSidebar();
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById('sidebarContent');
+      const activeTab = getActiveTab();
+      const q = state.searchQuery;
+
+      if (state.sidebarRail === 'collections') {
+        container.innerHTML = state.collections.map(col => {
+          const filteredItems = col.items.filter(item =>
+            !q || item.title.toLowerCase().includes(q) || item.url.toLowerCase().includes(q) || item.method.toLowerCase().includes(q)
+          );
+          if (q && filteredItems.length === 0) return '';
+
+          return `
+            <div class="rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/30 overflow-hidden">
+              <div onclick="toggleCollectionExpand('${col.id}')" class="px-2.5 py-2 flex items-center justify-between cursor-pointer hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition select-none">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <svg class="w-3.5 h-3.5 text-slate-400 transition-transform ${col.expanded ? 'rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                  <svg class="w-3.5 h-3.5 text-turkcell-blue dark:text-turkcell-cyan shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+                  <span class="text-xs font-bold text-turkcell-navy dark:text-slate-100 truncate">${escapeHtml(col.name)}</span>
+                </div>
+                <span class="text-[10px] font-mono font-bold text-slate-400 px-1.5">${filteredItems.length}</span>
+              </div>
+
+              ${col.expanded ? `
+                <div class="px-1.5 pb-1.5 space-y-0.5">
+                  ${filteredItems.map(item => {
+                    const isSelected = activeTab && activeTab.sourceReqId === item.id;
+                    const mColor = METHOD_COLORS[item.method] || METHOD_COLORS.GET;
+                    return `
+                      <button onclick="openRequestInTabFromSidebar('${col.id}', '${item.id}')" class="w-full text-left px-2 py-1.5 rounded-lg flex items-center gap-2 text-xs transition ${
+                        isSelected
+                          ? 'bg-turkcell-blue/12 dark:bg-turkcell-cyan/15 text-turkcell-navy dark:text-white font-bold'
+                          : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 font-medium'
+                      }">
+                        <span class="font-mono text-[9px] font-extrabold px-1.5 py-0.5 rounded ${mColor.bg} ${mColor.text} w-11 text-center shrink-0">${item.method}</span>
+                        <span class="truncate">${escapeHtml(item.title)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('') || `<div class="p-4 text-center text-xs text-slate-400">Eşleşen istek bulunamadı.</div>`;
+      }
+
+      else if (state.sidebarRail === 'environments') {
+        container.innerHTML = `
+          <div class="space-y-2">
+            <div class="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Kayıtlı Ortamlar</div>
+            ${Object.entries(state.environments).map(([key, env]) => {
+              const isAct = state.activeEnv === key;
+              return `
+                <div onclick="changeEnvironment('${key}'); document.getElementById('envSelect').value='${key}';" class="p-2.5 rounded-xl border cursor-pointer transition ${
+                  isAct
+                    ? 'border-turkcell-blue bg-turkcell-blue/5 dark:bg-turkcell-cyan/10'
+                    : 'border-slate-200/70 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                }">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full ${env.color}"></span>
+                      <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${escapeHtml(env.name)}</span>
+                    </div>
+                    ${isAct ? '<span class="text-[10px] font-bold text-turkcell-blue dark:text-turkcell-cyan">Aktif</span>' : ''}
+                  </div>
+                  <div class="mt-1.5 text-[10px] font-mono text-slate-400 truncate">
+                    ${env.vars.length} değişken tanımlı
+                  </div>
+                </div>
+              `;
+            }).join('')}
+            <button onclick="openEnvModal()" class="w-full py-2 rounded-xl text-xs font-bold bg-turkcell-blue text-white hover:bg-turkcell-electric transition">
+              Değişkenleri Düzenle
+            </button>
+          </div>
+        `;
+      }
+
+      else if (state.sidebarRail === 'history') {
+        if (state.history.length === 0) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Henüz gönderilmiş bir istek yok.</div>`;
+          return;
+        }
+        container.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Son İstekler (${state.history.length})</span>
+              <button onclick="state.history=[]; renderSidebar();" class="text-[10px] text-rose-500 hover:underline font-semibold">Temizle</button>
+            </div>
+            ${state.history.map((h, idx) => {
+              const mColor = METHOD_COLORS[h.method] || METHOD_COLORS.GET;
+              const ok = h.status >= 200 && h.status < 300;
+              return `
+                <div onclick="reopenHistoryItem(${idx})" class="p-2 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-[9px] font-extrabold px-1.5 py-0.5 rounded ${mColor.bg} ${mColor.text}">${h.method}</span>
+                    <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                      <span class="${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'} font-bold">${h.status || 'ERR'}</span>
+                      <span class="text-slate-400">${h.latencyMs}ms</span>
+                      <span class="text-slate-400">${h.timestamp}</span>
+                    </div>
+                  </div>
+                  <div class="font-mono text-[11px] text-slate-700 dark:text-slate-300 truncate">${escapeHtml(h.url)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      else if (state.sidebarRail === 'saved') {
+        if (state.savedResponses.length === 0) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Yanıt panelindeki "Yanıtı Kaydet" butonuyla örnek yanıtları saklayabilirsiniz.</div>`;
+          return;
+        }
+        container.innerHTML = `
+          <div class="space-y-2">
+            <div class="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Kayıtlı Yanıt Örnekleri</div>
+            ${state.savedResponses.map((sr, i) => `
+              <div onclick="loadSavedResponse(${i})" class="p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition">
+                <div class="flex items-center justify-between text-xs font-bold text-turkcell-navy dark:text-white">
+                  <span class="truncate">${escapeHtml(sr.title)}</span>
+                  <span class="font-mono text-[10px] text-emerald-600">${sr.response.status}</span>
+                </div>
+                <div class="text-[10px] font-mono text-slate-400 mt-1">${sr.savedAt}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function toggleCollectionExpand(colId) {
+      const col = state.collections.find(c => c.id === colId);
+      if (col) {
+        col.expanded = !col.expanded;
+        renderSidebar();
+      }
+    }
+
+    function openRequestInTabFromSidebar(colId, reqId) {
+      const col = state.collections.find(c => c.id === colId);
+      const req = col?.items.find(i => i.id === reqId);
+      if (req) {
+        openRequestInTab(req, colId);
+        toggleMobileSidebar(false);
+      }
+    }
+
+    function reopenHistoryItem(idx) {
+      const item = state.history[idx];
+      if (!item) return;
+      const snap = deepClone(item.requestSnapshot);
+      snap.id = 'req-hist-' + Date.now();
+      openRequestInTab(snap, state.collections[0]?.id);
+    }
+
+    function saveCurrentResponseSnapshot() {
+      const tab = getActiveTab();
+      if (!tab || !tab.response) return;
+      state.savedResponses.unshift({
+        title: `${tab.data.method} — ${tab.data.title}`,
+        savedAt: new Date().toLocaleTimeString('tr-TR'),
+        response: deepClone(tab.response)
+      });
+      showToast('Yanıt örneği "Kayıtlı Yanıtlar" sekmesine eklendi.', 'success');
+      if (state.sidebarRail === 'saved') renderSidebar();
+    }
+
+    function loadSavedResponse(idx) {
+      const item = state.savedResponses[idx];
+      const tab = getActiveTab();
+      if (item && tab) {
+        tab.response = deepClone(item.response);
+        renderResponsePanel(tab.response);
+        showToast('Kayıtlı yanıt yüklendi.', 'info');
+      }
+    }
+
+    /*************************************************************************
+     * 8. MODALLAR: ORTAM DEĞİŞKENLERİ, cURL İÇE AKTAR, KOD ÜRETİCİ
+     *************************************************************************/
+    function changeEnvironment(envKey) {
+      state.activeEnv = envKey;
+      const env = state.environments[envKey];
+      const dot = document.getElementById('envDot');
+      if (dot && env) {
+        dot.className = `w-2 h-2 rounded-full ${env.color} ml-2.5 shrink-0`;
+      }
+      const tab = getActiveTab();
+      if (tab) updateUrlHighlightOverlay(tab.data.url);
+      if (state.sidebarRail === 'environments') renderSidebar();
+      showToast(`Ortam değiştirildi: ${env.name}`, 'info');
+    }
+
+    function openEnvModal() {
+      const env = state.environments[state.activeEnv];
+      document.getElementById('envModalSubtitle').textContent = `Aktif Ortam: ${env.name}`;
+      renderEnvVariablesTable();
+      openModal('envModal');
+    }
+
+    function renderEnvVariablesTable() {
+      const env = state.environments[state.activeEnv];
+      const tbody = document.getElementById('envVariablesTableBody');
+      if (state.activeEnv === 'none') {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center font-sans text-xs text-slate-400">"Ortam Yok" seçiliyken değişken tanımlanamaz. Üst menüden Prod, Staging veya Canlı Test ortamını seçin.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = env.vars.map((v, i) => `
+        <tr>
+          <td class="py-2 px-3 text-center">
+            <input type="checkbox" ${v.enabled ? 'checked' : ''} onchange="state.environments[state.activeEnv].vars[${i}].enabled = this.checked" class="accent-turkcell-blue w-3.5 h-3.5" />
+          </td>
+          <td class="py-2 px-3">
+            <input type="text" value="${escapeHtml(v.key)}" onchange="state.environments[state.activeEnv].vars[${i}].key = this.value" class="w-full bg-slate-50 dark:bg-slate-800 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-turkcell-blue" />
+          </td>
+          <td class="py-2 px-3">
+            <input type="text" value="${escapeHtml(v.value)}" onchange="state.environments[state.activeEnv].vars[${i}].value = this.value" class="w-full bg-slate-50 dark:bg-slate-800 rounded px-2 py-1 text-turkcell-blue dark:text-turkcell-cyan focus:outline-none focus:ring-1 focus:ring-turkcell-blue" />
+          </td>
+          <td class="py-2 px-3 text-center">
+            <button onclick="state.environments[state.activeEnv].vars.splice(${i}, 1); renderEnvVariablesTable();" class="text-slate-400 hover:text-rose-500 font-bold">×</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function addEnvVariableRow() {
+      if (state.activeEnv === 'none') {
+        showToast('Önce bir aktif ortam seçmelisiniz.', 'error');
+        return;
+      }
+      state.environments[state.activeEnv].vars.push({ enabled: true, key: 'yeni_degisken', value: 'deger' });
+      renderEnvVariablesTable();
+    }
+
+    function saveEnvVariables() {
+      const tab = getActiveTab();
+      if (tab) updateUrlHighlightOverlay(tab.data.url);
+      if (state.sidebarRail === 'environments') renderSidebar();
+      closeModal('envModal');
+      showToast('Ortam değişkenleri güncellendi.', 'success');
+    }
+
+    function openCurlModal() {
+      openModal('curlModal');
+    }
+
+    function fillSampleCurl() {
+      document.getElementById('curlInputTextarea').value = `curl -X POST "https://jsonplaceholder.typicode.com/posts" \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer {{bearer_token}}" \\
+  -d '{"title": "elçi API Platformu", "body": "cURL üzerinden içe aktarıldı", "userId": 42}'`;
+    }
+
+    function importCurlCommand() {
+      const raw = document.getElementById('curlInputTextarea').value.trim();
+      if (!raw) {
+        showToast('Lütfen geçerli bir cURL komutu yapıştırın.', 'error');
+        return;
+      }
+
+      let method = 'GET';
+      const methodMatch = raw.match(/(?:-X|--request)\s+['"]?([A-Z]+)['"]?/i);
+      if (methodMatch) method = methodMatch[1].toUpperCase();
+
+      const urlMatch = raw.match(/https?:\/\/[^\s'"]+|\{\{[a-zA-Z0-9_.-]+\}\}[^\s'"]*/);
+      const url = urlMatch ? urlMatch[0] : 'https://jsonplaceholder.typicode.com/users';
+
+      const headers = [];
+      const headerRegex = /(?:-H|--header)\s+['"]([^'"]+)['"]/g;
+      let hMatch;
+      while ((hMatch = headerRegex.exec(raw)) !== null) {
+        const colonIdx = hMatch[1].indexOf(':');
+        if (colonIdx !== -1) {
+          headers.push({
+            enabled: true,
+            key: hMatch[1].slice(0, colonIdx).trim(),
+            value: hMatch[1].slice(colonIdx + 1).trim(),
+            desc: 'cURL ile içe aktarıldı'
+          });
+        }
+      }
+
+      let bodyRaw = '';
+      let bodyMode = 'none';
+      const dataMatch = raw.match(/(?:-d|--data|--data-raw)\s+'([^']*)'/) || raw.match(/(?:-d|--data|--data-raw)\s+"([^"]*)"/);
+      if (dataMatch) {
+        bodyRaw = dataMatch[1];
+        bodyMode = 'json';
+        if (!methodMatch) method = 'POST';
+      }
+
+      const newReq = {
+        id: 'req-curl-' + Date.now(),
+        title: 'İçe Aktarılan cURL İsteği',
+        method,
+        url,
+        params: [],
+        auth: { type: 'none', token: '', username: '', password: '', apiKeyName: '', apiKeyValue: '' },
+        headers: headers.length ? headers : [{ enabled: true, key: 'Accept', value: 'application/json', desc: '' }],
+        bodyMode,
+        bodyRaw,
+        tests: [{ id: 't1', enabled: true, name: 'HTTP 200/201 Başarılı Yanıt', type: 'status', expected: method === 'POST' ? '201' : '200' }]
+      };
+
+      openRequestInTab(newReq, state.collections[0]?.id);
+      syncParamsFromUrl(url);
+      closeModal('curlModal');
+      showToast('cURL komutu başarıyla isteğe dönüştürüldü.', 'success');
+    }
+
+    function openCodeModal() {
+      selectCodeLang(state.activeCodeLang);
+      openModal('codeModal');
+    }
+
+    function selectCodeLang(lang) {
+      state.activeCodeLang = lang;
+      document.querySelectorAll('.code-lang-btn').forEach(btn => {
+        btn.classList.remove('border-turkcell-blue', 'text-turkcell-blue', 'dark:text-turkcell-cyan', 'font-bold');
+        btn.classList.add('border-transparent', 'text-slate-500', 'dark:text-slate-400', 'font-semibold');
+      });
+      const act = document.getElementById('codeLang-' + lang);
+      if (act) {
+        act.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400', 'font-semibold');
+        act.classList.add('border-turkcell-blue', 'text-turkcell-blue', 'dark:text-turkcell-cyan', 'font-bold');
+      }
+
+      const tab = getActiveTab();
+      if (!tab) return;
+
+      const url = resolveVariables(tab.data.url);
+      const method = tab.data.method;
+      const headers = {};
+      tab.data.headers.filter(h => h.enabled && h.key).forEach(h => { headers[h.key] = resolveVariables(h.value); });
+      if (tab.data.auth.type === 'bearer' && tab.data.auth.token) {
+        headers['Authorization'] = `Bearer ${resolveVariables(tab.data.auth.token)}`;
+      }
+      const body = tab.data.bodyMode !== 'none' ? resolveVariables(tab.data.bodyRaw) : '';
+
+      let code = '';
+      if (lang === 'curl') {
+        const hLines = Object.entries(headers).map(([k, v]) => `  -H "${k}: ${v}" \\`).join('\n');
+        code = `curl -X ${method} "${url}" \\\n${hLines}${body ? `\n  -d '${body}'` : ''}`;
+      } else if (lang === 'js') {
+        code = `const response = await fetch("${url}", {\n  method: "${method}",\n  headers: ${JSON.stringify(headers, null, 2)}${body ? `,\n  body: JSON.stringify(${body})` : ''}\n});\n\nconst data = await response.json();\nconsole.log(data);`;
+      } else if (lang === 'python') {
+        code = `import requests\n\nurl = "${url}"\nheaders = ${JSON.stringify(headers, null, 2)}\n${body ? `payload = ${body}\n\nresponse = requests.request("${method}", url, headers=headers, json=payload)` : `response = requests.request("${method}", url, headers=headers)`}\nprint(response.status_code, response.json())`;
+      } else if (lang === 'go') {
+        code = `package main\n\nimport (\n\t"fmt"\n\t"io"\n\t"net/http"\n\t"strings"\n)\n\nfunc main() {\n\tpayload := strings.NewReader(\`${body}\`)\n\treq, _ := http.NewRequest("${method}", "${url}", payload)\n${Object.entries(headers).map(([k, v]) => `\treq.Header.Add("${k}", "${v}")`).join('\n')}\n\tres, _ := http.DefaultClient.Do(req)\n\tdefer res.Body.Close()\n\tbody, _ := io.ReadAll(res.Body)\n\tfmt.Println(string(body))\n}`;
+      } else if (lang === 'node') {
+        code = `const axios = require('axios');\n\naxios({\n  method: '${method.toLowerCase()}',\n  url: '${url}',\n  headers: ${JSON.stringify(headers, null, 2)}${body ? `,\n  data: ${body}` : ''}\n}).then(res => console.log(res.data));`;
+      }
+
+      document.getElementById('generatedCodeBlock').textContent = code;
+    }
+
+    function copyGeneratedCode() {
+      const code = document.getElementById('generatedCodeBlock').textContent;
+      copyTextFallback(code, 'Kod parçacığı panoya kopyalandı.');
+    }
+
+    function createNewCollection() {
+      document.getElementById('newCollectionNameInput').value = '';
+      openModal('newCollectionModal');
+      setTimeout(() => document.getElementById('newCollectionNameInput').focus(), 60);
+    }
+
+    function confirmCreateCollection() {
+      const name = document.getElementById('newCollectionNameInput').value.trim();
+      if (!name) {
+        showToast('Lütfen koleksiyon adı girin.', 'error');
+        return;
+      }
+      state.collections.push({
+        id: 'col-' + Date.now(),
+        name,
+        expanded: true,
+        items: []
+      });
+      closeModal('newCollectionModal');
+      switchSidebarRail('collections');
+      showToast(`"${name}" koleksiyonu oluşturuldu.`, 'success');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    /*************************************************************************
+     * 9. YARDIMCI ARAÇLAR: PANO KOPYALAMA, JSON İNDİRME, TEMA & SPLIT RESIZER
+     *************************************************************************/
+    function copyResolvedUrl() {
+      const tab = getActiveTab();
+      if (!tab) return;
+      copyTextFallback(resolveVariables(tab.data.url), 'Çözümlenmiş URL panoya kopyalandı.');
+    }
+
+    function copyResponseBody() {
+      const tab = getActiveTab();
+      if (!tab || !tab.response) return;
+      copyTextFallback(tab.response.rawText, 'Yanıt gövdesi panoya kopyalandı.');
+    }
+
+    function downloadResponseJson() {
+      const tab = getActiveTab();
+      if (!tab || !tab.response) return;
+      const blob = new Blob([tab.response.rawText], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `elci-yanit-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Yanıt JSON dosyası olarak indirildi.', 'success');
+    }
+
+    function copyTextFallback(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch {
+        showToast('Kopyalama işlemi başarısız oldu.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      showToast(isDark ? 'Koyu tema etkinleştirildi.' : 'Açık tema etkinleştirildi.', 'info');
+    }
+
+    function handleWorkspaceChange(wsName) {
+      state.workspace = wsName;
+      showToast(`Çalışma alanı: ${wsName}`, 'info');
+    }
+
+    function toggleMobileSidebar(forceState) {
+      const sidebar = document.getElementById('leftSidebar');
+      const overlay = document.getElementById('mobileOverlay');
+      const isOpen = typeof forceState === 'boolean' ? forceState : sidebar.classList.contains('-translate-x-full');
+      if (isOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('mobileSidebarBtn').addEventListener('click', () => toggleMobileSidebar());
+
+    function initSplitResizer() {
+      const resizer = document.getElementById('splitResizer');
+      const container = document.getElementById('workbenchSplitContainer');
+      const topPanel = document.getElementById('requestPanel');
+      let isDragging = false;
+
+      const startDrag = () => {
+        isDragging = true;
+        resizer.classList.add('dragging');
+        document.body.style.cursor = 'row-resize';
+      };
+
+      const onDrag = (clientY) => {
+        if (!isDragging) return;
+        const rect = container.getBoundingClientRect();
+        const offsetY = clientY - rect.top;
+        const pct = Math.min(75, Math.max(25, (offsetY / rect.height) * 100));
+        topPanel.style.height = `${pct}%`;
+      };
+
+      const stopDrag = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        resizer.classList.remove('dragging');
+        document.body.style.cursor = '';
+      };
+
+      resizer.addEventListener('mousedown', startDrag);
+      window.addEventListener('mousemove', (e) => onDrag(e.clientY));
+      window.addEventListener('mouseup', stopDrag);
+
+      resizer.addEventListener('touchstart', startDrag, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches[0]) onDrag(e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', stopDrag);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const badgeColors = {
+        success: 'bg-emerald-500',
+        error: 'bg-rose-500',
+        info: 'bg-turkcell-yellow'
+      };
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-turkcell-navy text-white text-xs font-semibold shadow-xl border border-white/10 transition-all duration-200 transform translate-y-2 opacity-0';
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${badgeColors[type] || badgeColors.info} shrink-0"></span>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // Sayfa yüklendiğinde başlat
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
