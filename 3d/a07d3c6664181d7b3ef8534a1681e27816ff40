@@ -1,0 +1,42 @@
+features.js
+  s_bdbe767d386da8::t_2ba844e5669b38 1-55
+index.html
+  s_bdbe767d386da8::t_d85bf137c9fb93 87,94-96,123,127-132,178
+  s_bdbe767d386da8::t_12b5558bfde183 7,92,110-111,134
+  s_bdbe767d386da8::t_ccbce64fb57775 73,99,171,204
+  s_bdbe767d386da8::t_7c51874f210293 124-126
+  s_bdbe767d386da8::t_158be17a45264c 166
+  s_bdbe767d386da8::t_fea2f3a84a8b0f 93
+style.css
+  s_bdbe767d386da8::t_56ac01e70cb517 622-626
+  s_bdbe767d386da8::t_7c51874f210293 186,197,630,632-633,645-650
+  s_bdbe767d386da8::t_158be17a45264c 621,651
+  s_bdbe767d386da8::t_d85bf137c9fb93 627-629,631,634-644
+  s_bdbe767d386da8::t_12b5558bfde183 4-6,9,11-12,14,19-20,22,28,36,176,179-180,182-185,187-196,235,269,331,347,351,613-620
+translations.js
+  s_bdbe767d386da8::t_12b5558bfde183 7,75
+  s_bdbe767d386da8::t_158be17a45264c 19-21,87-89
+assets/cover-lines.svg
+  s_bdbe767d386da8::t_12b5558bfde183 1-5
+page.js
+  s_bdbe767d386da8::t_158be17a45264c 5,8-9,11,59-62,64-65,68-69,71,111-114
+  s_bdbe767d386da8::t_ccbce64fb57775 36,56,165
+  s_bdbe767d386da8::t_56ac01e70cb517 7,10,66,123-154
+  s_bdbe767d386da8::t_d85bf137c9fb93 63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3da07d3c6664181d7b3ef8534a1681e27816ff40",
+  "prompts": {},
+  "sessions": {
+    "s_bdbe767d386da8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23c1e-b0d5-77e1-9589-ab890f4e9fd1",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  }
+}
