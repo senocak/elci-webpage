@@ -4,7 +4,7 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="color-scheme" content="light dark"/>
-    <meta name="theme-color" content="#f8f8f1"/>
+    <meta name="theme-color" content="#ffffff"/>
     <script>
         // Apply the preference before the stylesheet paints the first frame.
         (() => {
@@ -70,7 +70,7 @@
             </svg>
         </button>
         <button class="lang" aria-label="English" data-label="lang">EN</button>
-        <a class="button dark compact" href="#demo" data-launch="">
+        <a class="button dark compact" href="#demo">
             <span data-text="launch">Demoyu dene</span>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -84,25 +84,19 @@
     </div>
 </header>
 <main id="main">
-    <section class="hero wrap">
+    <section class="cover feature-slider" id="features" tabindex="0" data-label="features" aria-label="Özellikler"><div class="hero wrap">
         <div class="hero-copy">
             <div class="eyebrow mono">
 <span class="ink-mark">
 </span>
-                <span data-text="issue">GELİŞTİRİCİ ARAÇLARI  /  NO. 001</span>
+                <span data-text="issue">AÇIK KAYNAK API İSTEMCİSİ</span>
             </div>
-            <h1>
-                <span class="first-line" data-text="hero1">İsteği gönder.</span>
-                <br>
-                <span>
-<span data-text="hero2">Yanıtı oku.</span>
-</span>
-            </h1>
-            <p>
-                <span data-text="intro">İlk GET isteğinden son teste kadar API çalışmanı tek yerde topla. Elçi, tarayıcıda ve masaüstünde çalışan açık kaynak API istemcin.</span>
-            </p>
+            <div class="feature-description" aria-live="polite" aria-atomic="true">
+                <h1>İstek ve yanıt</h1>
+                <p>URL, yol ve sorgu parametrelerini, başlıkları ve gövdeyi düzenle. Yanıtı ağaç ya da ham metin olarak incele.</p>
+            </div>
             <div class="actions">
-                <a class="button blue" href="#demo" data-launch="">
+                <a class="button yellow" href="#demo">
                     <span data-text="launch">Demoyu dene</span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -113,8 +107,8 @@
                         </path>
                     </svg>
                 </a>
-                <a class="tour-link" href="#demo">
-                    <span data-text="demo">Demoyu keşfet</span>
+                <a class="tour-link" href="#indir">
+                    <span data-text="downloadNav">İndir</span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                          class="lucide lucide-arrow-down" aria-hidden="true">
@@ -126,76 +120,18 @@
                 </a>
             </div>
         </div>
-        <div class="dispatch" aria-hidden="true">
-            <div class="field-mark mark-tl">+</div>
-            <div class="field-mark mark-br">+</div>
-            <div class="dispatch-top mono">
-                <span>ELÇİ / NET.POST</span>
-                <span>FIG. 01</span>
-            </div>
-            <div class="letter">
-                <div class="letter-top mono">
-<span>
-<span data-text="dispatch">İSTEK FİŞİ</span>
-</span>
-                    <b>№ 018</b>
-                </div>
-                <div class="stamp">
-                    <img alt="" src="./assets/emblem.svg">
-                    <b>ELÇİ</b>
-                </div>
-                <svg class="postmark" viewBox="0 0 130 50" fill="none" stroke="currentColor" stroke-width="1.3">
-                    <path d="M2 8q14 -8 29 0t30 0t30 0t30 0">
-                    </path>
-                    <path d="M2 16q14 -8 29 0t30 0t30 0t30 0">
-                    </path>
-                    <path d="M2 24q14 -8 29 0t30 0t30 0t30 0">
-                    </path>
-                    <path d="M2 32q14 -8 29 0t30 0t30 0t30 0">
-                    </path>
-                </svg>
-                <div class="letter-main">
-                    <small class="mono">
-                        <span data-text="destination">HEDEF</span>
-                    </small>
-                    <div class="route">
-                        <b>GET</b>
-                        <code>/v1/deliveries</code>
-                    </div>
-                    <strong>ELC–018</strong>
-                </div>
-                <div class="letter-bottom mono">
-<span>
-<span data-text="detail">KARGO TAKİBİ</span>
-</span>
-                    <span class="barcode">
-</span>
-                </div>
-            </div>
-            <div class="receipt">
-                <div class="receipt-status mono">
-<span>
-<i>
-</i>200 OK</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                         class="lucide lucide-arrow-down-left" aria-hidden="true">
-                        <path d="M17 7 7 17">
-                        </path>
-                        <path d="M17 17H7V7">
-                        </path>
-                    </svg>
-                </div>
-                <code>{<br>&nbsp; "status": <em>"delivered"</em>
-                    <br>}</code>
-            </div>
-            <div class="dispatch-foot mono">
-<span>↳ <span data-text="sample">ÖRNEK İSTEK</span>
-</span>
-                <span>HTTP / 1.1</span>
-            </div>
+        <div class="hero-preview">
+          <button type="button" class="cover-screen screen-button" data-label="expand" aria-label="Görseli büyüt">
+            <img width="1232" height="770" src="./assets/screens/request-tr.webp" alt="Teslimat sorgusunun yanında 200 OK durumu ve JSON yanıtı.">
+          </button>
+          <div class="slide-controls">
+            <button type="button" data-step="-1" data-label="previous" aria-label="Önceki ekran">←</button>
+            <label class="feature-picker"><select data-label="chooseFeature" aria-label="Özellik seç"></select></label>
+            <span class="slide-count mono">01 / 17</span>
+            <button type="button" data-step="1" data-label="next" aria-label="Sonraki ekran">→</button>
+          </div>
         </div>
-    </section>
+    </div></section>
     <div class="protocol-strip">
         <div class="wrap">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -227,149 +163,19 @@
                 <span data-text="galleryTitle">Elçi, iş başında.</span>
             </h2>
             <p>
-                <span data-text="galleryIntro">İstemciyi burada dene veya aynı teslimat akışının üç ekran görüntüsünü incele.</span>
+                <span data-text="galleryIntro">Örnek bir teslimatı sorgula ve dönen yanıtı burada incele.</span>
             </p>
         </div>
         <div class="live-demo" id="live-demo">
   <div class="demo-head"><div><span class="mono demo-kicker" data-text="sandboxLabel">CANLI DEMO · SANDBOX</span><h3 data-text="sandboxTitle">Bir teslimatı sorgula.</h3></div>
-  <button class="button blue demo-start" type="button" data-text="sandboxStart">Demoyu başlat</button></div>
+  <button class="button yellow demo-start" type="button" data-text="sandboxReset">Demoyu sıfırla</button></div>
   <p class="demo-help" data-text="sandboxHelp">Gönder’e bas, JSON yanıtını incele ve Test Sonuçları sekmesini aç. Örnek API tarayıcında çalışır; değişiklikler bu demoda kalır.</p>
   <p class="demo-status" role="status" hidden></p>
   <div class="demo-stage" hidden></div>
 </div>
-<div class="demo-tabs" role="group" aria-label="ÜRÜN TURU" data-label="gallery">
-            <button aria-pressed="true">
-                <small class="mono">01</small>
-                <span data-text="request">İstek ve yanıt</span>
-            </button>
-            <button aria-pressed="false">
-                <small class="mono">02</small>
-                <span data-text="tests">Test sonuçları</span>
-            </button>
-            <button aria-pressed="false">
-                <small class="mono">03</small>
-                <span data-text="environment">Ortam değişkenleri</span>
-            </button>
-        </div>
-        <figure>
-            <div class="photo-board">
-                <span class="board-tag mono">ELÇİ / WORKBENCH</span>
-                <span class="board-index mono">01 : 03</span>
-                <button class="screen-button" aria-label="Görseli büyüt" data-label="expand">
-                    <img width="1232" height="770"
-                         alt="Elçi’de teslimat koleksiyonu, GET isteği ve teslim edildi durumunu içeren JSON yanıtı."
-                         src="./assets/screens/request-tr.webp">
-                </button>
-            </div>
-            <figcaption>
-                <span class="mono fig-id">FIG. 01</span>
-                <span aria-live="polite">
-<span data-caption>Bir GET isteği gönder. JSON yanıtını ve HTTP durumunu yan yana incele.</span>
-</span>
-                <button class="enlarge">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                         class="lucide lucide-expand" aria-hidden="true">
-                        <path d="m15 15 6 6">
-                        </path>
-                        <path d="m15 9 6-6">
-                        </path>
-                        <path d="M21 16v5h-5">
-                        </path>
-                        <path d="M21 8V3h-5">
-                        </path>
-                        <path d="M3 16v5h5">
-                        </path>
-                        <path d="m3 21 6-6">
-                        </path>
-                        <path d="M3 8V3h5">
-                        </path>
-                        <path d="M9 9 3 3">
-                        </path>
-                    </svg>
-                    <span data-text="expand">Görseli büyüt</span>
-                </button>
-            </figcaption>
-        </figure>
-    </section>
-    <section class="notes wrap">
-        <div class="eyebrow mono">
-            <i>
-            </i>02 / <span data-text="capabilities">ÇALIŞMA NOTLARI</span>
-        </div>
-        <h2>
-            <span data-text="notesTitle">Bir isteğin ötesi.</span>
-        </h2>
-        <div class="note-grid">
-            <article>
-                <div class="note-line">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                         class="lucide lucide-folder-input" aria-hidden="true">
-                        <path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1">
-                        </path>
-                        <path d="M2 13h10">
-                        </path>
-                        <path d="m9 16 3-3-3-3">
-                        </path>
-                    </svg>
-                    <span class="mono">/ 01</span>
-                </div>
-                <h3>
-                    <span data-text="importTitle">Koleksiyonunu getir.</span>
-                </h3>
-                <p>
-                    <span data-text="importText">Bir cURL komutunu yapıştır veya Postman koleksiyonunu içe aktar. İsteklerini baştan yazman gerekmez.</span>
-                </p>
-            </article>
-            <article>
-                <div class="note-line">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                         class="lucide lucide-network" aria-hidden="true">
-                        <rect x="16" y="16" width="6" height="6" rx="1">
-                        </rect>
-                        <rect x="2" y="16" width="6" height="6" rx="1">
-                        </rect>
-                        <rect x="9" y="2" width="6" height="6" rx="1">
-                        </rect>
-                        <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3">
-                        </path>
-                        <path d="M12 12V8">
-                        </path>
-                    </svg>
-                    <span class="mono">/ 02</span>
-                </div>
-                <h3>
-                    <span data-text="protocolTitle">Bağlantıyı açık tut.</span>
-                </h3>
-                <p>
-                    <span data-text="protocolText">HTTP yanıtlarından WebSocket mesajlarına geç. Farklı protokolleri aynı çalışma alanında incele.</span>
-                </p>
-            </article>
-            <article>
-                <div class="note-line">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                         class="lucide lucide-braces" aria-hidden="true">
-                        <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1">
-                        </path>
-                        <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1">
-                        </path>
-                    </svg>
-                    <span class="mono">/ 03</span>
-                </div>
-                <h3>
-                    <span data-text="localTitle">Çalışmanı yanında tut.</span>
-                </h3>
-                <p>
-                    <span data-text="localText">Hesap açmadan başla. Koleksiyonlarını ve ortamlarını kendi çalışma alanında sakla.</span>
-                </p>
-            </article>
-        </div>
     </section>
     <section class="downloads wrap" id="indir" aria-labelledby="downloads-title">
-        <div class="eyebrow mono"><i></i>03 / <span data-text="downloadNav">İndir</span></div>
+        <div class="eyebrow mono"><i></i>02 / <span data-text="downloadNav">İndir</span></div>
         <div class="section-head">
             <h2 id="downloads-title" data-text="downloadTitle">Elçi’yi indir.</h2>
             <p data-text="downloadIntro">İşletim sistemine uygun kurulum dosyasını son kararlı sürümden indir.</p>
@@ -395,7 +201,7 @@
                     <span data-text="start">İlk isteğin hazır mı?</span>
                 </h2>
             </div>
-            <a class="button yellow" href="#demo" data-launch="">
+            <a class="button yellow" href="#demo">
                 <span data-text="launch">Demoyu dene</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
