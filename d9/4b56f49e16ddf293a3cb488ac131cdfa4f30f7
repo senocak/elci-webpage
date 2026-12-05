@@ -1,0 +1,25 @@
+style.css
+  s_bdbe767d386da8::t_9f1237c4a037e1 10-18,24-54,86,159,162,167,411,421,472,483-484,493,634,647,824-829
+page.js
+  s_bdbe767d386da8::t_9f1237c4a037e1 8-12,35-57,66
+translations.js
+  s_bdbe767d386da8::t_9f1237c4a037e1 45-46,94-95
+index.html
+  s_bdbe767d386da8::t_9f1237c4a037e1 6-16,60-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d94b56f49e16ddf293a3cb488ac131cdfa4f30f7",
+  "prompts": {},
+  "sessions": {
+    "s_bdbe767d386da8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23c1e-b0d5-77e1-9589-ab890f4e9fd1",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  }
+}
