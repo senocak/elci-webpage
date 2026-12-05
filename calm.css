@@ -1084,9 +1084,12 @@ img {
 }
 
 @media (max-width: 420px) {
-  .calm-nav-links { gap: 4px; }
+  .calm-nav-links { gap: 4px; font-size: 9px; }
+  .calm-primary { min-height: 32px; padding-inline: 6px; font-size: 9px; }
+}
+
+@media (max-width: 360px) {
   .calm-nav-links > a[href='#explore'] { display: none; }
-  .calm-primary { min-height: 32px; padding-inline: 7px; font-size: 9px; }
 }
 
 @media (hover: none) {
