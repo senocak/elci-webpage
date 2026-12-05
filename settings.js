@@ -1,2 +1,2 @@
-// Set the deployed API client's URL here before publishing the landing page.
-export const applicationUrl = 'http://localhost:5173/'
+// Relative URL: also works when deployed under /elci-webpage/.
+export const demoPage = './elci-demo.html'

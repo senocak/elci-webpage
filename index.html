@@ -80,8 +80,8 @@
             </svg>
         </button>
         <button class="lang" aria-label="English" data-label="lang">EN</button>
-        <a class="button dark compact" href="http://localhost:5173/" data-launch="">
-            <span data-text="launch">Uygulamayı aç</span>
+        <a class="button dark compact" href="#demo" data-launch="">
+            <span data-text="launch">Demoyu dene</span>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                  class="lucide lucide-arrow-up-right" aria-hidden="true">
@@ -112,8 +112,8 @@
                 <span data-text="intro">İlk GET isteğinden son teste kadar API çalışmanı tek yerde topla. Elçi, tarayıcıda ve masaüstünde çalışan açık kaynak API istemcin.</span>
             </p>
             <div class="actions">
-                <a class="button blue" href="http://localhost:5173/" data-launch="">
-                    <span data-text="launch">Uygulamayı aç</span>
+                <a class="button blue" href="#demo" data-launch="">
+                    <span data-text="launch">Demoyu dene</span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                          class="lucide lucide-arrow-up-right" aria-hidden="true">
@@ -237,10 +237,17 @@
                 <span data-text="galleryTitle">Elçi, iş başında.</span>
             </h2>
             <p>
-                <span data-text="galleryIntro">Bir teslimat kaydının izini üç gerçek uygulama ekranında sür.</span>
+                <span data-text="galleryIntro">İstemciyi burada dene veya aynı teslimat akışının üç ekran görüntüsünü incele.</span>
             </p>
         </div>
-        <div class="demo-tabs" role="group" aria-label="ÜRÜN TURU" data-label="gallery">
+        <div class="live-demo" id="live-demo">
+  <div class="demo-head"><div><span class="mono demo-kicker" data-text="sandboxLabel">CANLI DEMO · SANDBOX</span><h3 data-text="sandboxTitle">Bir teslimatı sorgula.</h3></div>
+  <button class="button blue demo-start" type="button" data-text="sandboxStart">Demoyu başlat</button></div>
+  <p class="demo-help" data-text="sandboxHelp">Gönder’e bas, JSON yanıtını incele ve Test Sonuçları sekmesini aç. Örnek API tarayıcında çalışır; değişiklikler bu demoda kalır.</p>
+  <p class="demo-status" role="status" hidden></p>
+  <div class="demo-stage" hidden></div>
+</div>
+<div class="demo-tabs" role="group" aria-label="ÜRÜN TURU" data-label="gallery">
             <button aria-pressed="true">
                 <small class="mono">01</small>
                 <span data-text="request">İstek ve yanıt</span>
@@ -388,8 +395,8 @@
                     <span data-text="start">İlk isteğin hazır mı?</span>
                 </h2>
             </div>
-            <a class="button yellow" href="http://localhost:5173/" data-launch="">
-                <span data-text="launch">Uygulamayı aç</span>
+            <a class="button yellow" href="#demo" data-launch="">
+                <span data-text="launch">Demoyu dene</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                      class="lucide lucide-arrow-right" aria-hidden="true">

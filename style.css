@@ -827,3 +827,13 @@ figcaption {
   .mast .compact { padding-inline: 9px; gap: 4px; }
   .mast .brand svg { width: 66px; }
 }
+
+.live-demo { margin: 18px 0 32px; padding: clamp(14px,2.4vw,28px); border: 1px solid var(--board-edge); border-radius: 10px; background: var(--strip); }
+.demo-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+.demo-kicker { color: var(--blue); font-size: 10px; letter-spacing: .1em; font-weight: 700; }
+.demo-head h3 { margin: 5px 0 0; font-size: clamp(20px,2.5vw,30px); letter-spacing: -.04em; }
+.demo-start { border: 0; padding: 10px 16px; font-size: 13px; }
+.demo-help,.demo-status { margin: 12px 0 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.demo-stage { margin-top: 16px; overflow: hidden; border: 1px solid var(--board-edge); border-radius: 6px; }
+.demo-stage iframe { display: block; border: 0; width: 100%; height: clamp(550px,78vh,900px); background: var(--surface); }
+@media (max-width:660px) { .demo-stage { margin-inline: -10px; } .demo-stage iframe { height: 72svh; min-height: 495px; } }

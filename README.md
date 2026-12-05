@@ -8,6 +8,18 @@ Yerelde başlatmak için bu klasörde çalıştırın:
 python3 -m http.server 5174 --bind 127.0.0.1
 ```
 
-`http://localhost:5174/` tanıtım sayfasını açar. **Uygulamayı aç** düğmesi `settings.js` içindeki adrese gider (yerelde `http://localhost:5173/`). Bir sunucuya yayımlarken bu adresi ve JavaScript kapalıyken kullanılan `index.html` içindeki `data-launch` bağlantılarını güncelleyin.
+`http://localhost:5174/` tanıtım sayfasını açar. **Demoyu dene** ziyaretçiyi aynı sayfadaki `#demo` bölümüne götürür. `settings.js` içindeki göreli adres, `elci-demo.html` dosyasını yalnızca demo başlatılınca bir iframe içinde açar. Ayrı bir uygulama sunucusu gerekmez.
+
+### Etkileşimli demo
+
+Demo, Elçi istemcisinin gerçek bileşenlerini ve stillerini kullanır. `Dispatch API` koleksiyonunda teslimat sorgulama, listeleme, oluşturma, güncelleme ve silme örnekleri vardır. `Gönder` ve yanıt testleri çalışır. `https://dispatch.example/v1/deliveries` için yanıtlar yerel örnek verilerden üretilir; harici servislere istek gönderilmez. İstekler, ortamlar ve geçmiş geçici bellekte tutulur. **Demoyu sıfırla** temiz bir oturum açar.
+
+Üretilen `assets/demo/` dosyaları statik siteyle birlikte dağıtılır. Yalnızca demo paketini yeni bir Elçi sürümünden yeniden üretmek isteyen geliştiriciler için, bu dizinde:
+
+```sh
+node demo-src/build.mjs /tam/yol/posman/elci
+```
+
+Bunun için Elçi checkout’unda `npm ci` ile kurulmuş bağımlılıklar gerekir. Derleme geçici bir dizinde yapılır; Elçi kaynakları değiştirilmez. Paket kaynak haritası içermez. Üçüncü taraf lisansları `assets/demo/licenses.md` altındadır.
 
 Galerideki altı WebP dosyası, yalnızca demo verileriyle çalışan Elçi istemcisinden alınmış Türkçe ve İngilizce ekran görüntüleridir. `assets/screens/` içinde yer alırlar. Tüm fontlar, marka görselleri ve ikonlar yereldir. Font ve ikon lisansları `assets/fonts/` ve `assets/licenses/` altındadır.
