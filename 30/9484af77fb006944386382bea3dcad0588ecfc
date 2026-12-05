@@ -1,0 +1,22 @@
+.gitignore
+  h_ffee67f75c10e5 4
+calm-page.js
+  h_ffee67f75c10e5 7,25,43-64,391,420-423,429-431
+calm.css
+  h_ffee67f75c10e5 13-15,21-24,30-53,75,190-228,236-237,243,356,394,396,512,772,783,995-1002,1042-1043,1083-1089
+index.html
+  h_ffee67f75c10e5 2,6,10-17,56-59,188-192
+translations.js
+  h_ffee67f75c10e5 331-332,393-395
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "309484af77fb006944386382bea3dcad0588ecfc",
+  "prompts": {},
+  "humans": {
+    "h_ffee67f75c10e5": {
+      "author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  }
+}
