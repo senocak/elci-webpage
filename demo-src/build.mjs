@@ -16,6 +16,16 @@ try {
   await cp(path.join(app, 'src'), path.join(tmp, 'src'), { recursive: true })
   await cp(path.join(site, 'demo-src/workbench.jsx'), path.join(tmp, 'demo.jsx'))
   await symlink(path.join(app, 'node_modules'), path.join(tmp, 'node_modules'), 'dir')
+  // Reveal the active request inside the demo sidebar without scrolling the host page.
+  const sidebarFile = path.join(tmp, 'src/components/sidebar/Sidebar.tsx')
+  const sidebar = await readFile(sidebarFile, 'utf8')
+  const reveal = "el?.scrollIntoView({ block: 'nearest' })"
+  if (!sidebar.includes(reveal)) throw new Error('Review the demo sidebar scroll adapter for this Elçi version.')
+  await writeFile(sidebarFile, sidebar.replace(reveal, `const list = el?.closest('[data-slot="scroll-area"]')
+    if (!el || !list) return
+    const row = el.getBoundingClientRect(), bounds = list.getBoundingClientRect()
+    if (row.top < bounds.top) list.scrollTop += row.top - bounds.top
+    else if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom`))
   const fontFile = path.join(tmp, 'src/styles/fonts.css')
   let fonts = await readFile(fontFile, 'utf8')
   for (const [,name] of fonts.matchAll(/url\(\/fonts\/([\w.-]+)\)/g)) {
