@@ -10,14 +10,45 @@
   --border: #E5ECF6;
   --blue: #1D5BD6;
   --blue-hover: #1649B2;
+  --primary-bg: #1D5BD6;
+  --primary-hover: #1649B2;
+  --primary-text: #FFFFFF;
   --yellow: #F5C400;
   --sky: #EAF2FF;
   --cream: #FFF8E1;
   --water: #EBF8FC;
   --shadow: 0 12px 32px rgba(15, 30, 58, 0.05);
+  --shimmer: rgba(255, 255, 255, .82);
+  --shimmer-strong: rgba(255, 255, 255, .9);
+  --zoom-surface: rgba(255, 255, 255, .94);
+  --zoom-border: rgba(229, 236, 246, .9);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: var(--text);
   background: var(--page);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #111A2A;
+  --section: #172337;
+  --surface: #1B2940;
+  --text: #E8EEF8;
+  --muted: #A8B5C9;
+  --border: #314159;
+  --blue: #91B9FF;
+  --blue-hover: #BAD2FF;
+  --primary-bg: #315FA9;
+  --primary-hover: #3D6FC0;
+  --primary-text: #FFFFFF;
+  --yellow: #F3CC5A;
+  --sky: #1A2C44;
+  --cream: #393321;
+  --water: #193440;
+  --shadow: 0 12px 32px rgba(0, 0, 0, .24);
+  --shimmer: rgba(232, 238, 248, .12);
+  --shimmer-strong: rgba(232, 238, 248, .16);
+  --zoom-surface: rgba(27, 41, 64, .94);
+  --zoom-border: rgba(49, 65, 89, .92);
 }
 
 *,
@@ -41,6 +72,7 @@ body {
   font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 button,
@@ -155,6 +187,45 @@ img {
   color: var(--blue);
 }
 
+.calm-theme-toggle {
+  display: inline-flex;
+  min-width: 36px;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.calm-theme-toggle:hover {
+  border-color: color-mix(in srgb, var(--blue) 42%, var(--border));
+  color: var(--blue);
+}
+
+.calm-theme-toggle svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.calm-theme-toggle--icon {
+  width: 36px;
+  padding-inline: 0;
+}
+
+:root:not([data-theme='dark']) .calm-theme-toggle .theme-sun,
+:root[data-theme='dark'] .calm-theme-toggle .theme-moon {
+  display: none;
+}
+
 .calm-primary {
   display: inline-flex;
   min-height: 42px;
@@ -162,14 +233,14 @@ img {
   justify-content: center;
   padding: 0 16px;
   border-radius: 11px;
-  background: var(--blue);
-  color: #fff;
+  background: var(--primary-bg);
+  color: var(--primary-text);
   font-weight: 650;
   transition: background-color 160ms ease, transform 160ms ease;
 }
 
 .calm-primary:hover {
-  background: var(--blue-hover);
+  background: var(--primary-hover);
 }
 
 .calm-language {
@@ -282,7 +353,7 @@ img {
   position: absolute;
   z-index: 0;
   inset: 0;
-  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.82) 48%, transparent 66%), var(--section);
+  background: linear-gradient(105deg, transparent 30%, var(--shimmer) 48%, transparent 66%), var(--section);
   background-size: 220% 100%;
   content: '';
   animation: calm-shimmer 1.5s linear infinite;
@@ -320,9 +391,9 @@ img {
   right: 12px;
   bottom: 12px;
   padding: 6px 10px;
-  border: 1px solid rgba(229, 236, 246, .9);
+  border: 1px solid var(--zoom-border);
   border-radius: 999px;
-  background: rgba(255, 255, 255, .94);
+  background: var(--zoom-surface);
   color: var(--text);
   font-size: 10px;
   font-weight: 600;
@@ -438,7 +509,7 @@ img {
   width: 100%;
   aspect-ratio: 16 / 10;
   border-radius: 7px;
-  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.82) 48%, transparent 66%), var(--section);
+  background: linear-gradient(105deg, transparent 30%, var(--shimmer) 48%, transparent 66%), var(--section);
   background-size: 220% 100%;
   object-fit: contain;
   opacity: 0;
@@ -698,7 +769,7 @@ img {
 .calm-demo-stage iframe {
   display: block;
   border: 0;
-  background: #fff;
+  background: var(--surface);
 }
 
 .calm-demo-skeleton {
@@ -709,7 +780,7 @@ img {
   align-content: start;
   gap: 18px;
   padding: 30px;
-  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.9) 48%, transparent 66%), var(--section);
+  background: linear-gradient(105deg, transparent 30%, var(--shimmer-strong) 48%, transparent 66%), var(--section);
   background-size: 220% 100%;
   animation: calm-shimmer 1.5s linear infinite;
   pointer-events: none;
@@ -921,6 +992,14 @@ img {
 .calm-footer-brand { gap: 5px; }
 .calm-footer-inner > span { margin-right: auto; }
 
+.calm-nav,
+.calm-explore,
+.calm-demo-section,
+.calm-download-section,
+.calm-footer {
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+
 @keyframes calm-shimmer {
   to { background-position: -220% 0; }
 }
@@ -960,6 +1039,8 @@ img {
   .calm-primary { min-height: 36px; padding-inline: 9px; border-radius: 9px; }
   .calm-language { min-height: 30px; gap: 0; padding: 2px; }
   .calm-language button { min-width: 24px; min-height: 24px; padding-inline: 4px; font-size: 10px; }
+  .calm-theme-toggle--icon { width: 30px; min-width: 30px; min-height: 30px; }
+  .calm-theme-toggle--icon svg { width: 15px; height: 15px; }
   .calm-explore { padding: 20px 0 46px; }
   .calm-explore .calm-container { width: calc(100% - 28px); }
   .calm-carousel-controls { gap: 8px; margin-bottom: 9px; }
@@ -999,6 +1080,13 @@ img {
   .calm-download-card { min-height: 190px; padding: 48px 19px 19px; }
   .calm-footer-inner { min-height: 78px; flex-wrap: wrap; justify-content: space-between; gap: 8px 13px; padding-block: 14px; }
   .calm-footer-inner > span { order: 3; width: 100%; margin: 0; }
+  .calm-footer-inner .calm-theme-toggle { min-height: 32px; padding-inline: 9px; }
+}
+
+@media (max-width: 420px) {
+  .calm-nav-links { gap: 4px; }
+  .calm-nav-links > a[href='#explore'] { display: none; }
+  .calm-primary { min-height: 32px; padding-inline: 7px; font-size: 9px; }
 }
 
 @media (hover: none) {

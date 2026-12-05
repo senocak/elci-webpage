@@ -328,6 +328,8 @@ export const calmMessages = {
     latestRelease: 'View all releases',
     footerNote: 'Open-source API platform · MIT License',
     github: 'GitHub',
+    switchToDark: 'Switch to dark theme',
+    switchToLight: 'Switch to light theme',
   },
   tr: {
     title: 'Elçi — Açık kaynak API platformu',
@@ -388,6 +390,8 @@ export const calmMessages = {
     sizeUnavailable: 'Boyut bilgisi yok',
     latestRelease: 'Tüm sürümleri gör',
     footerNote: 'Açık kaynaklı API platformu · MIT Lisansı',
-    github: 'GitHub'
+    github: 'GitHub',
+    switchToDark: 'Koyu temaya geç',
+    switchToLight: 'Açık temaya geç'
   }
 }

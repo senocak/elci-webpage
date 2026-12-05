@@ -4,6 +4,7 @@ import { calmMessages } from './translations.js'
 import { demoPage } from './settings.js'
 
 const languageKey = 'elci-landing-language'
+const themeKey = 'elci-landing-theme'
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 const carousel = document.querySelector('[data-carousel]')
 const tabs = document.querySelector('.calm-tabs')
@@ -21,7 +22,7 @@ const demoWrap = document.querySelector('[data-demo-wrap]')
 const expandButton = document.querySelector('[data-demo-expand]')
 
 let language = 'tr'
-const theme = 'light'
+let theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 let slideIndex = 0
 let frame = null
 let demoTimer
@@ -37,6 +38,28 @@ try {
 
 function copy() {
   return calmMessages[language]
+}
+
+function renderThemeControls() {
+  const label = copy()[theme === 'dark' ? 'switchToLight' : 'switchToDark']
+  document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+    button.setAttribute('aria-label', label)
+    button.setAttribute('aria-pressed', String(theme === 'dark'))
+    button.title = label
+    const text = button.querySelector('[data-theme-label]')
+    if (text) text.textContent = label
+  })
+}
+
+function setTheme(nextTheme, persist = true) {
+  theme = nextTheme === 'dark' ? 'dark' : 'light'
+  document.documentElement.dataset.theme = theme
+  if (persist) {
+    try { localStorage.setItem(themeKey, theme) } catch { /* The choice still applies in this tab. */ }
+  }
+  renderThemeControls()
+  sendDemoPreferences()
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--page').trim()
 }
 
 function demoURL() {
@@ -365,6 +388,7 @@ function renderCopy() {
   document.querySelectorAll('[data-locale]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.locale === language))
   })
+  renderThemeControls()
   document.querySelectorAll('[data-copy-command]').forEach(button => {
     button.setAttribute('aria-label', `${selectedCopy.copyCommandLabel}: ${button.dataset.copyCommand}`)
   })
@@ -393,10 +417,17 @@ document.querySelectorAll('[data-locale]').forEach(button => {
   })
 })
 
+document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+  button.addEventListener('click', () => setTheme(theme === 'dark' ? 'light' : 'dark'))
+})
+
 window.addEventListener('storage', event => {
   if (event.key === languageKey && (event.newValue === 'en' || event.newValue === 'tr')) {
     language = event.newValue
     renderCopy()
+  }
+  if (event.key === themeKey && (event.newValue === 'dark' || event.newValue === 'light')) {
+    setTheme(event.newValue, false)
   }
 })
 

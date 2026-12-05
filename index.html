@@ -1,12 +1,20 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-theme="light">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta name="color-scheme" content="light"/>
+    <meta name="color-scheme" content="light dark"/>
     <meta name="theme-color" content="#FAFBFD"/>
     <meta name="description"
           content="Web, macOS ve Windows için sakin ve açık kaynaklı API çalışma alanı."/>
+    <script>
+        try {
+            if (localStorage.getItem('elci-landing-theme') === 'dark') {
+                document.documentElement.dataset.theme = 'dark'
+                document.querySelector('meta[name="theme-color"]').content = '#111A2A'
+            }
+        } catch { /* The page defaults to light when storage is unavailable. */ }
+    </script>
     <script>
         (() => {
             if (!('scrollRestoration' in history)) return
@@ -45,6 +53,10 @@
                 <span aria-hidden="true">|</span>
                 <button type="button" data-locale="en" aria-pressed="false">EN</button>
             </div>
+            <button class="calm-theme-toggle calm-theme-toggle--icon" type="button" data-theme-toggle aria-label="Koyu temaya geç" title="Koyu temaya geç" aria-pressed="false">
+                <svg class="theme-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/></svg>
+                <svg class="theme-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+            </button>
             <a class="calm-primary" href="#live-demo" data-demo-link data-copy="tryDemo">Demoyu Dene</a>
         </nav>
     </div>
@@ -173,6 +185,11 @@
         <div class="calm-language" role="group" data-copy-aria="language" aria-label="Dil">
             <button type="button" data-locale="tr" aria-pressed="true">TR</button><span aria-hidden="true">|</span><button type="button" data-locale="en" aria-pressed="false">EN</button>
         </div>
+        <button class="calm-theme-toggle" type="button" data-theme-toggle aria-label="Koyu temaya geç" title="Koyu temaya geç" aria-pressed="false">
+            <svg class="theme-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/></svg>
+            <svg class="theme-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+            <span data-theme-label>Koyu temaya geç</span>
+        </button>
     </div>
 </footer>
 <template id="legacy-landing">
