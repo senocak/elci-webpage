@@ -8,7 +8,7 @@ Yerelde başlatmak için bu klasörde çalıştırın:
 python3 -m http.server 5174 --bind 127.0.0.1
 ```
 
-`http://localhost:5174/` tanıtım sayfasını açar. **Demoyu dene** ziyaretçiyi aynı sayfadaki `#demo` bölümüne götürür. `settings.js` içindeki göreli adres, `elci-demo.html` dosyasını yalnızca demo başlatılınca bir iframe içinde açar. Ayrı bir uygulama sunucusu gerekmez.
+`http://localhost:5174/` tanıtım sayfasını açar. **Demoyu Dene** ziyaretçiyi aynı sayfadaki `#live-demo` bölümüne götürür. `settings.js` içindeki göreli adres, `elci-demo.html` dosyasını bölüm görünür olduğunda iframe içinde açar. Ayrı bir uygulama sunucusu gerekmez.
 
 ### Etkileşimli demo
 
@@ -22,4 +22,4 @@ node demo-src/build.mjs /tam/yol/posman/elci
 
 Bunun için Elçi checkout’unda `npm ci` ile kurulmuş bağımlılıklar gerekir. Derleme geçici bir dizinde yapılır; Elçi kaynakları değiştirilmez. Paket kaynak haritası içermez. Üçüncü taraf lisansları `assets/demo/licenses.md` altındadır.
 
-Galerideki altı WebP dosyası, yalnızca demo verileriyle çalışan Elçi istemcisinden alınmış Türkçe ve İngilizce ekran görüntüleridir. `assets/screens/` içinde yer alırlar. Tüm fontlar, marka görselleri ve ikonlar yereldir. Font ve ikon lisansları `assets/fonts/` ve `assets/licenses/` altındadır.
+Galeri, `src/data/screenshots.js` içindeki JSDoc tür açıklamalı yapılandırmadan 17 özelliği ve her özelliğin Türkçe/İngilizce ekranını dinamik olarak sunar. Görseller `assets/screens/` içindeki yerel WebP dosyalarıdır. Tüm fontlar, marka görselleri ve ikonlar yereldir; font ve ikon lisansları `assets/fonts/` ve `assets/licenses/` altındadır.
