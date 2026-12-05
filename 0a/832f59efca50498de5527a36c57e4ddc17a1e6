@@ -1,0 +1,21 @@
+elci_acik_kaynakli_api_platformu_gemini_template.html
+  s_bdbe767d386da8::t_8db521ae5b1ec8 1-2767
+index.html
+  s_bdbe767d386da8::t_93abf8120bd35d 384
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0a832f59efca50498de5527a36c57e4ddc17a1e6",
+  "prompts": {},
+  "sessions": {
+    "s_bdbe767d386da8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23c1e-b0d5-77e1-9589-ab890f4e9fd1",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  }
+}
