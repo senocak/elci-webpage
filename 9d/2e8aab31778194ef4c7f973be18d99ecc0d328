@@ -1,0 +1,14 @@
+index.html
+  h_ffee67f75c10e5 172,184,273,404,450
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9d2e8aab31778194ef4c7f973be18d99ecc0d328",
+  "prompts": {},
+  "humans": {
+    "h_ffee67f75c10e5": {
+      "author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  }
+}
