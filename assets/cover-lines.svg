@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 540" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="fade" x2="1" y2=".2"><stop stop-color="#2572ff" stop-opacity="0"/><stop offset=".55" stop-color="#5b95f8" stop-opacity=".22"/><stop offset="1" stop-color="#80b5ff" stop-opacity=".38"/></linearGradient></defs>
+  <g stroke="url(#fade)" stroke-width="1"><path d="M0 423 170 379 338 436 508 305 680 345 866 289 1022 328 1216 207 1440 254M0 480l148-63 190 19 154 57 188-148 170 104 172-121 166 45 252-119M0 510l148-93 22-38 168 57 108-92 62-39 172 40 90-127 96 71 156 39 109-140 85 19 224 47M446 344l46 149 16-188 177 164 165-20 16-160 133 137 189-53 28-166 164 157 60-110M770 218l80 231 149-23 23-98 109-140 57 185 192-9 60-17"/></g>
+  <g fill="#abcaff" opacity=".4"><circle cx="508" cy="305" r="2"/><circle cx="680" cy="345" r="2.4"/><circle cx="866" cy="289" r="2"/><circle cx="1022" cy="328" r="2.4"/><circle cx="1188" cy="373" r="2"/><circle cx="1216" cy="207" r="2.4"/><circle cx="1380" cy="364" r="2"/></g>
+</svg>

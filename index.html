@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="color-scheme" content="light dark"/>
+    <meta name="theme-color" content="#FAFBFD"/>
+    <meta name="description"
+          content="Web, macOS ve Windows için sakin ve açık kaynaklı API çalışma alanı."/>
+    <script>
+        try {
+            if (localStorage.getItem('elci-landing-theme') === 'dark') {
+                document.documentElement.dataset.theme = 'dark'
+                document.querySelector('meta[name="theme-color"]').content = '#111A2A'
+            }
+        } catch { /* The page defaults to light when storage is unavailable. */ }
+    </script>
+    <script>
+        (() => {
+            if (!('scrollRestoration' in history)) return
+            if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+                history.scrollRestoration = 'auto'
+                return
+            }
+            history.scrollRestoration = 'manual'
+            if (location.hash) history.replaceState(history.state, '', location.pathname + location.search)
+            window.addEventListener('pageshow', () => {
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+            }, { once: true })
+        })()
+    </script>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg"/>
+    <title>Elçi — Açık kaynak API platformu</title>
+    <link rel="stylesheet" href="./calm.css"/>
+    <script type="module" src="./calm-page.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">
+    <span data-copy="skip">İçeriğe geç</span>
+</a>
+<header class="calm-nav">
+    <div class="calm-nav-inner">
+        <a class="calm-brand" href="#main" data-copy-aria="brandHome">
+            <img src="./assets/emblem.svg" width="34" height="34" alt=""/>
+            <span>elçi</span>
+            <small data-copy="openSourceBadge">Açık Kaynak • MIT</small>
+        </a>
+        <nav class="calm-nav-links" data-copy-aria="primaryNav" aria-label="Ana gezinme">
+            <a href="#explore" data-copy="explore">Demoyu İncele</a>
+            <a href="#download" data-copy="downloadNav">İndir ↓</a>
+            <div class="calm-language" role="group" data-copy-aria="language" aria-label="Dil">
+                <button type="button" data-locale="tr" aria-pressed="true">TR</button>
+                <span aria-hidden="true">|</span>
+                <button type="button" data-locale="en" aria-pressed="false">EN</button>
+            </div>
+            <button class="calm-theme-toggle calm-theme-toggle--icon" type="button" data-theme-toggle aria-label="Koyu temaya geç" title="Koyu temaya geç" aria-pressed="false">
+                <svg class="theme-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/></svg>
+                <svg class="theme-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+            </button>
+            <a class="calm-primary" href="#live-demo" data-demo-link data-copy="tryDemo">Demoyu Dene</a>
+        </nav>
+    </div>
+</header>
+<main id="main" class="calm-main">
+    <section id="explore" class="calm-explore" aria-label="Ürün ekran görüntüleri" data-copy-aria="carousel">
+        <div class="calm-container">
+            <div class="calm-carousel" data-carousel tabindex="0" role="region" aria-roledescription="carousel" data-copy-aria="carousel" aria-label="Ürün ekran görüntüleri">
+                <div class="calm-carousel-controls">
+                    <div class="calm-slider-status">
+                        <span class="calm-slide-position" data-slide-position>01 / 17</span>
+                        <div class="calm-slider-arrows">
+                            <button type="button" data-step="-1" data-copy-aria="previousAction" aria-label="Önceki ekran">←</button>
+                            <button type="button" data-step="1" data-copy-aria="nextAction" aria-label="Sonraki ekran">→</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="calm-feature-stage" id="slide-panel" role="tabpanel" aria-labelledby="active-slide-title" data-carousel-stage>
+                    <div class="calm-current">
+                        <div class="calm-picture-shell">
+                            <button class="calm-picture-trigger" type="button" data-lightbox-trigger aria-label="Ekran görüntüsünü büyüt">
+                                <img class="calm-current-image" src="./assets/screens/request-tr.webp" alt="Elçi API çalışma alanında istek ve JSON yanıtı." width="1232" height="770" fetchpriority="high"/>
+                                <span class="calm-zoom-cue" data-copy="viewFullSize">Tam boy görüntüle</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="calm-feature-copy" aria-live="polite" aria-atomic="true">
+                        <h2 class="calm-slide-title" id="active-slide-title">İstek çalışma alanı</h2>
+                        <p class="calm-slide-caption">HTTP isteğini oluşturun, gönderin ve yanıtını aynı çalışma alanında inceleyin.</p>
+                        <span class="calm-feature-hint" data-copy="featureHint">Ekranı seçerek ayrıntılı inceleyin</span>
+                    </div>
+                </div>
+                <div class="calm-slider-footer">
+                    <div class="calm-tabs" role="tablist" data-copy-aria="carousel" aria-label="Ürün ekran görüntüleri"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <dialog class="calm-lightbox" data-lightbox aria-labelledby="lightbox-caption">
+        <button class="calm-lightbox-close" type="button" data-lightbox-close data-copy-aria="closeLightbox" aria-label="Önizlemeyi kapat">×</button>
+        <figure>
+            <img data-lightbox-image alt=""/>
+            <figcaption id="lightbox-caption" data-lightbox-caption></figcaption>
+        </figure>
+    </dialog>
+
+    <section id="live-demo" class="calm-demo-section" aria-labelledby="demo-title">
+        <div class="calm-container">
+            <div class="calm-section-heading">
+                <div>
+                    <h2 id="demo-title" data-copy="demoTitle">Gerçek demoyu deneyin</h2>
+                    <p data-copy="demoIntro">Sandbox tarayıcınızda çalışır. Örnek API yanıtları demo içinde kalır.</p>
+                </div>
+            </div>
+            <div class="calm-demo-window">
+                <div class="calm-window-bar">
+                    <div class="calm-window-brand">
+                        <span class="calm-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span data-copy="demoBadge">Etkileşimli sandbox</span>
+                    </div>
+                    <span class="calm-address" data-copy="demoAddress">elci://local-demo</span>
+                    <div class="calm-demo-controls">
+                        <button type="button" data-demo-reset data-copy-aria="reset" aria-label="Sıfırla" title="Sıfırla"><span aria-hidden="true">↻</span><span data-copy="reset">Sıfırla</span></button>
+                        <button type="button" data-demo-expand aria-pressed="false" aria-label="Genişlet" title="Genişlet"><span aria-hidden="true">⛶</span><span data-copy="expand">Genişlet</span></button>
+                        <a data-demo-newtab href="./elci-demo.html" target="_blank" rel="noopener noreferrer" data-copy-aria="openNewTab" aria-label="Yeni sekmede aç" title="Yeni sekmede aç"><span aria-hidden="true">↗</span><span data-copy="openNewTab">Yeni sekmede aç</span></a>
+                    </div>
+                </div>
+                <div class="calm-demo-frame-wrap" data-demo-wrap>
+                    <div class="calm-demo-skeleton" data-demo-skeleton aria-hidden="true"><span></span><span></span><span></span></div>
+                    <p class="calm-demo-status" data-demo-status role="status" aria-live="polite" hidden></p>
+                    <div class="calm-demo-stage" data-demo-stage></div>
+                    <button class="calm-demo-lock" type="button" data-demo-unlock>
+                        <span data-copy="interact">Canlı demoyu kullanmak için tıklayın</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="download" class="calm-download-section" aria-labelledby="download-title">
+        <div class="calm-container">
+            <div class="calm-section-heading">
+                <div>
+                    <h2 id="download-title" data-copy="downloadsTitle">Platformunuzu seçin</h2>
+                    <p data-copy="downloadsIntro">Masaüstü sürümünü indirin, Elçi’yi tarayıcıda açın veya kaynak koduna göz atın.</p>
+                </div>
+            </div>
+            <p class="calm-release-status" id="release-status" role="status" aria-live="polite" data-copy="releaseLoading">Son sürüm kontrol ediliyor…</p>
+            <div class="calm-download-grid" id="platform-downloads">
+                <article class="calm-download-card" data-download-card="macos">
+                    <span class="calm-recommended" data-recommended hidden data-copy="recommended">Sizin için önerilen</span>
+                    <h3 data-copy="macTitle">macOS Universal</h3>
+                    <p data-copy="macDescription">Apple Silicon ve Intel · .dmg</p>
+                    <small class="calm-release-meta" data-release-meta="macos">Son sürüm kontrol ediliyor…</small>
+                    <a class="calm-download-action" data-download-link="macos" href="https://github.com/senocak/elci-webpage/releases/latest" target="_blank" rel="noopener noreferrer" data-copy="downloadNow">Kurulum dosyasını indir</a>
+                    <button class="calm-command" type="button" data-copy-command="brew install --cask elci" aria-label="brew install --cask elci komutunu kopyala"><code>brew install --cask elci</code><span data-copy="copyCommand" aria-live="polite">Kopyala</span></button>
+                </article>
+                <article class="calm-download-card" data-download-card="windows">
+                    <span class="calm-recommended" data-recommended hidden data-copy="recommended">Sizin için önerilen</span>
+                    <h3 data-copy="windowsTitle">Windows</h3>
+                    <p data-copy="windowsDescription">Windows 10/11 · x64 / ARM64 · .exe / .msi</p>
+                    <small class="calm-release-meta" data-release-meta="windows">Son sürüm kontrol ediliyor…</small>
+                    <a class="calm-download-action" data-download-link="windows" href="https://github.com/senocak/elci-webpage/releases/latest" target="_blank" rel="noopener noreferrer" data-copy="downloadNow">Kurulum dosyasını indir</a>
+                    <button class="calm-command" type="button" data-copy-command="winget install elci" aria-label="winget install elci komutunu kopyala"><code>winget install elci</code><span data-copy="copyCommand" aria-live="polite">Kopyala</span></button>
+                </article>
+                <article class="calm-download-card calm-web-card" data-download-card="web">
+                    <span class="calm-recommended" data-recommended hidden data-copy="recommended">Sizin için önerilen</span>
+                    <h3 data-copy="webTitle">Web ve açık kaynak</h3>
+                    <p data-copy="webDescription">Tarayıcıda başlatın veya kaynak kodunu inceleyin.</p>
+                    <div class="calm-web-actions">
+                        <a class="calm-download-action" href="#live-demo" data-demo-link data-copy="launchBrowser">Canlı demoyu aç</a>
+                        <a class="calm-source-link" href="https://github.com/senocak/elci-webpage" target="_blank" rel="noopener noreferrer" data-copy="sourceCode">GitHub’da kaynak kodu gör</a>
+                    </div>
+                </article>
+            </div>
+            <a class="calm-release-link" href="https://github.com/senocak/elci-webpage/releases" target="_blank" rel="noopener noreferrer"><span data-copy="latestRelease">Tüm sürümleri gör</span><span aria-hidden="true">↗</span></a>
+        </div>
+    </section>
+</main>
+<footer class="calm-footer">
+    <div class="calm-footer-inner">
+        <a class="calm-footer-brand" href="#main"><img src="./assets/emblem.svg" width="26" height="26" alt=""/><span>elçi</span></a>
+        <span data-copy="footerNote">Açık kaynaklı API platformu · MIT Lisansı</span>
+        <a href="https://github.com/senocak/elci-webpage" target="_blank" rel="noopener noreferrer" data-copy="github">GitHub</a>
+        <div class="calm-language" role="group" data-copy-aria="language" aria-label="Dil">
+            <button type="button" data-locale="tr" aria-pressed="true">TR</button><span aria-hidden="true">|</span><button type="button" data-locale="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="calm-theme-toggle" type="button" data-theme-toggle aria-label="Koyu temaya geç" title="Koyu temaya geç" aria-pressed="false">
+            <svg class="theme-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/></svg>
+            <svg class="theme-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+            <span data-theme-label>Koyu temaya geç</span>
+        </button>
+    </div>
+</footer>
+<template id="legacy-landing">
+<header class="mast wrap" hidden>
+    <a href="#main" class="brand" aria-label="Elçi ana sayfası" data-label="brand">
+        <svg role="img" aria-label="elçi" viewBox="0 0 260 78" fill="none">
+            <image href="./assets/emblem.svg" width="140" height="78">
+            </image>
+            <g transform="translate(54 0)">
+                <path fill-rule="evenodd"
+                      d="M127 40C127 29.5 119.5 22.5 109 22.5C98.2 22.5 90.5 30.2 90.5 41C90.5 51.8 98.4 59.5 109.5 59.5C116 59.5 121.4 57.1 124.8 53.6C126.2 52.2 126 50 124.3 48.8C122.9 47.7 121 47.9 119.3 49.3C116.7 51.4 113.4 52.6 109.5 52.6C103.5 52.6 99.6 49 99.1 43.8H123.9C125.8 43.8 127 42.4 127 40ZM99.1 37.6C99.8 32.4 103.7 29.1 109 29.1C114.3 29.1 118.1 32.4 118.6 37.6H99.1Z"
+                      fill="currentColor">
+                </path>
+                <rect x="133" y="9.5" width="9.8" height="49.5" rx="4.9" fill="currentColor">
+                </rect>
+                <path d="M180.5 32.2C182 30.8 182 28.4 180.3 27C176.7 23.9 172.1 22.3 166.6 22.3C155.8 22.3 148.2 30.1 148.2 41C148.2 51.4 155.1 59 165.2 59.7L164 63.3C166.6 63.1 168.8 64.3 168.8 66.4C168.8 68.5 166.6 70 163.1 70C160.9 70 159.3 69.3 158.1 68.3C156.9 67.4 155.2 67.6 154.3 68.8C153.3 70 153.6 71.7 155 72.6C157.1 74.3 160 75.2 163.6 75.2C170 75.2 174.5 71.6 174.5 66.6C174.5 63.1 172.4 60.4 169 59.6C173.6 59 177.4 57.3 180.3 54.7C182 53.3 182 50.9 180.5 49.4C179.1 48 176.9 48 175.3 49.4C172.9 51.6 170 52.8 166.6 52.8C160.6 52.8 156.8 48 156.8 41C156.8 34 160.6 29.2 166.6 29.2C170 29.2 172.9 30.4 175.3 32.5C176.9 33.9 179.1 33.7 180.5 32.2Z"
+                      fill="currentColor">
+                </path>
+                <rect x="187.5" y="23.2" width="10.2" height="35.8" rx="5.1" fill="var(--brand-sky)">
+                </rect>
+                <path d="M187.2 8.2C186.1 7.2 187.3 5.5 188.7 6.2L198.6 11.4C199.9 12.1 199.9 13.9 198.6 14.6L188.7 19.8C187.3 20.5 186.1 18.8 187.2 17.8L191.3 13.8C191.8 13.4 191.8 12.6 191.3 12.2L187.2 8.2Z"
+                      fill="var(--elci-yellow)">
+                </path>
+            </g>
+        </svg>
+    </a>
+    <nav>
+        <a href="#demo">
+            <span data-text="demo">Demoyu keşfet</span>
+        </a>
+        <a href="#indir" class="nav-download"><span data-text="downloadNav">İndir</span> <span aria-hidden="true">↓</span></a>
+    </nav>
+    <div class="head-actions">
+        <button type="button" class="theme-toggle" aria-label="Koyu temaya geç" title="Koyu temaya geç">
+            <svg class="moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/>
+            </svg>
+            <svg class="sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+            </svg>
+        </button>
+        <button class="lang" aria-label="English" data-label="lang">EN</button>
+        <a class="button dark compact" href="#demo">
+            <span data-text="launch">Demoyu dene</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 class="lucide lucide-arrow-up-right" aria-hidden="true">
+                <path d="M7 7h10v10">
+                </path>
+                <path d="M7 17 17 7">
+                </path>
+            </svg>
+        </a>
+    </div>
+</header>
+<main id="legacy-main" hidden>
+    <section class="cover feature-slider" id="features" tabindex="0" data-label="features" aria-label="Özellikler"><div class="hero wrap">
+        <div class="hero-copy">
+            <div class="hero-badge mono">
+                <span class="badge-spark" aria-hidden="true">✦</span>
+                <span data-text="issue">%100 açık kaynak · lisans ücreti yok · sınırsız ekip</span>
+            </div>
+            <div class="hero-message">
+                <h1 class="hero-title">
+                    <span class="hero-line" data-text="hero1">API’lerin için</span>
+                    <span class="hero-line hero-line-accent" data-text="hero2">özgür, ışık hızında Elçi.</span>
+                </h1>
+                <p data-text="intro">İlk GET isteğinden son teste kadar API çalışmanı tek yerde topla. Elçi, tarayıcıda ve masaüstünde çalışan açık kaynak API istemcin.</p>
+            </div>
+            <div class="request-console" data-label="requestExample" aria-label="Canlı istek örneği">
+                <span class="request-method mono">GET</span>
+                <code>https://api.elci.dev/v1/manifest</code>
+                <button class="send-request" type="button"><span aria-hidden="true">⚡</span> <span data-text="sendRequest">Gönder</span></button>
+            </div>
+            <div class="actions">
+                <a class="button yellow primary-download" href="#indir"><span data-text="downloadForOS">macOS için indir</span></a>
+                <button class="button web-open" type="button" data-text="webOpen">Web’de hemen aç</button>
+                <a class="github-star" href="https://github.com/senocak/elci-webpage" target="_blank" rel="noopener noreferrer"><span data-text="starGithub">GitHub’da yıldızla</span> <span aria-hidden="true">★</span></a>
+            </div>
+        </div>
+        <div class="hero-preview">
+          <div class="os-switcher" role="group" data-label="osViews" aria-label="Pencere görünümü">
+            <button type="button" data-os="macos" aria-pressed="true"><span aria-hidden="true">●</span> macOS</button>
+            <button type="button" data-os="windows" aria-pressed="false"><span aria-hidden="true">⊞</span> Windows</button>
+            <button type="button" data-os="web" aria-pressed="false"><span aria-hidden="true">◉</span> Web</button>
+          </div>
+          <div class="hero-window" data-frame="macos">
+            <div class="window-chrome">
+              <div class="chrome-macos" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="chrome-windows" aria-hidden="true"><i>−</i><i>□</i><i>×</i></div>
+              <div class="chrome-web"><span aria-hidden="true">●</span> <span data-text="browserTab">Elçi · İstek çalışma alanı</span><code>app.elci.dev</code></div>
+              <span class="chrome-title mono">ELÇİ / API</span>
+            </div>
+            <button type="button" class="cover-screen screen-button image-shell" data-label="expand" aria-label="Görseli büyüt">
+              <img width="1232" height="770" src="./assets/screens/request-tr.webp" alt="Elçi istek çalışma alanında bir GET isteği ve JSON yanıtı.">
+            </button>
+            <span class="request-status mono" role="status" hidden>200 OK <i>·</i> 8 ms <i>·</i> 0₺</span>
+          </div>
+          <div class="slide-footer">
+            <div class="slide-copy" aria-live="polite" aria-atomic="true">
+              <h2 class="feature-title">İstek ve yanıt</h2>
+              <p class="feature-caption">Bir GET isteği gönder. JSON yanıtını ve HTTP durumunu yan yana incele.</p>
+            </div>
+            <div class="slide-controls">
+              <button type="button" data-step="-1" data-label="previous" aria-label="Önceki ekran">←</button>
+              <label class="feature-picker"><select data-label="chooseFeature" aria-label="Özellik seç"></select></label>
+              <span class="slide-count mono">01 / 17</span>
+              <button type="button" data-step="1" data-label="next" aria-label="Sonraki ekran">→</button>
+            </div>
+          </div>
+        </div>
+    </div></section>
+    <div class="protocol-strip">
+        <div class="wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 class="lucide lucide-code-xml" aria-hidden="true">
+                <path d="m18 16 4-4-4-4">
+                </path>
+                <path d="m6 8-4 4 4 4">
+                </path>
+                <path d="m14.5 4-5 16">
+                </path>
+            </svg>
+            <span>HTTP</span>
+            <span>GraphQL</span>
+            <span>WebSocket</span>
+            <span>gRPC</span>
+            <span>SSE</span>
+            <span>MQTT</span>
+            <span>TCP / UDP</span>
+        </div>
+    </div>
+    <section class="feature-tour" id="feature-tour" aria-labelledby="tour-title">
+      <svg class="story-fiber" aria-hidden="true" viewBox="0 0 48 1000" preserveAspectRatio="none"><defs><linearGradient id="fiber-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0055D4"/><stop offset=".55" stop-color="#00B4F0"/><stop offset="1" stop-color="#FFD100"/></linearGradient></defs><path class="fiber-track" pathLength="1" d="M24 0V1000"/><path class="fiber-fill" pathLength="1" d="M24 0V1000"/></svg>
+      <div class="wrap tour-wrap">
+        <div class="section-head tour-heading"><div><p class="section-kicker mono" data-text="tourKicker">Bir isteğin yolculuğu</p><h2 id="tour-title" data-text="tourTitle">Her ayrıntı, aynı çalışma alanında.</h2></div><p data-text="tourIntro">İstekten yanıt analizine, iş akışın kesilmeden ilerler.</p></div>
+        <div class="tour-layout">
+          <div class="tour-steps" data-label="productFeatures" aria-label="Ürün özellikleri">
+            <button class="tour-step is-active" type="button" data-tour-scene="collections" aria-pressed="true"><span class="tour-node"></span><span class="mono tour-index">A</span><span><strong data-text="collectionTitle">Koleksiyonlar, tek bakışta</strong><small data-text="collectionCopy">İstekleri klasörle, ara ve geçmişten geri çağır.</small></span><kbd>⌘ + K</kbd></button>
+            <button class="tour-step" type="button" data-tour-scene="environment" aria-pressed="false"><span class="tour-node"></span><span class="mono tour-index">B</span><span><strong data-text="environmentTitle">{{değişken}} anında görünür</strong><small data-text="environmentCopy">Ortam değerlerini yazarken öner, gönderirken maskele.</small></span><kbd>⌘ + Enter</kbd></button>
+            <button class="tour-step" type="button" data-tour-scene="request" aria-pressed="false"><span class="tour-node"></span><span class="mono tour-index">C</span><span><strong data-text="responseTitle">Yanıtı, ham haliyle incele</strong><small data-text="responseCopy">JSON’u biçimlendir; durum, süre ve başlıkları birlikte gör.</small></span><kbd>⌘ + Enter</kbd></button>
+            <button class="tour-step" type="button" data-tour-scene="workspaces" aria-pressed="false"><span class="tour-node"></span><span class="mono tour-index">D</span><span><strong data-text="themeTitle">Görünüm sana uysun</strong><small data-text="themeCopy">Koyu ve açık tema arasında tek hareketle geç.</small></span><kbd>⌘ + K</kbd></button>
+          </div>
+          <div class="tour-stage-wrap">
+            <div class="tour-stage" data-tour-active="collections">
+              <div class="tour-window-bar"><div class="chrome-macos" aria-hidden="true"><i></i><i></i><i></i></div><span class="mono" data-text="featureStage">ÇALIŞMA ALANI / ÖNİZLEME</span><button type="button" class="enlarge" data-label="expand" aria-label="Ekran görüntüsünü büyüt">↗</button></div>
+              <div class="tour-image image-shell"><img class="tour-image-content" src="./assets/screens/collections-tr.webp" alt="Koleksiyon ağacında klasörler ve istekler." loading="lazy"></div>
+              <button type="button" class="hotspot hotspot-one" data-label="hotspotCollection"><span>1</span><span class="hotspot-note" data-text="hotspotCollection">Koleksiyon ağacı</span></button>
+              <button type="button" class="hotspot hotspot-two" data-label="hotspotRequest"><span>2</span><span class="hotspot-note" data-text="hotspotRequest">İstek ayrıntıları</span></button>
+              <div class="tour-caption"><span class="mono" data-text="tourCaptionLabel">AÇIK ÇALIŞMA ALANI</span><p class="tour-caption-text" data-text="collectionCopy">İstekleri klasörle, ara ve geçmişten geri çağır.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="bento-section" aria-labelledby="bento-title">
+      <div class="wrap">
+        <div class="section-head"><div><p class="section-kicker mono" data-text="bentoKicker">İş akışının yapı taşları</p><h2 id="bento-title" data-text="bentoTitle">Daha az sürtünme. Daha çok akış.</h2></div><p data-text="bentoIntro">Günlük API işlerini hızlandıran araçlar, saklı ek ücretler olmadan.</p></div>
+        <div class="bento-grid">
+          <article class="bento-card bento-wide" data-light-card><div class="bento-copy"><span class="method-pill mono">GET <i>POST</i> PUT DELETE</span><h3 data-text="bentoCollectionTitle">Koleksiyonun, senin düzenin</h3><p data-text="bentoCollectionCopy">Klasörler, notlar, arama ve istek geçmişi; proje bağlamı kaybolmaz.</p></div><div class="bento-image image-shell"><img src="./assets/screens/collections-tr.webp" data-alt="bentoCollectionAlt" alt="Elçi koleksiyon görünümünde istek ve klasörler." loading="lazy"></div></article>
+          <article class="bento-card bento-tall" data-light-card><div class="bento-copy"><span class="method-pill mono">{{var}}</span><h3 data-text="bentoVariableTitle">Değişkeni yaz, değerini gör</h3><p data-text="bentoVariableCopy">Öneriler düzenlerken gelir; gizli değerler ekranda maskeli kalır.</p></div><div class="bento-image image-shell"><img src="./assets/screens/environment-tr.webp" data-alt="bentoVariableAlt" alt="Elçi ortam değişkenleri düzenleyicisi." loading="lazy"></div></article>
+          <article class="bento-card" data-light-card><div class="bento-copy"><span class="method-pill mono">HTTP / WS</span><h3 data-text="bentoTransportTitle">Native + Fetch aktarımı</h3><p data-text="bentoTransportCopy">Tarayıcıda Fetch, masaüstünde yerel ağ aktarımıyla farklı bağlantı gereksinimlerine uyum sağla.</p></div><div class="bento-image image-shell"><img src="./assets/screens/transport-tr.webp" data-alt="bentoTransportAlt" alt="Elçi ağ ve aktarım ayarları." loading="lazy"></div></article>
+          <article class="bento-card bento-local" data-light-card><div class="bento-copy"><span class="method-pill mono" data-text="bentoLocalPill">SIFIR TELEMETRİ</span><h3 data-text="bentoLocalTitle">Sıfır telemetri. Yerel depolama.</h3><p data-text="bentoLocalCopy">Çalışma alanını kendi cihazında tut; yedeklerini ve isteğe bağlı eşitlemeni kendin yönet.</p></div><div class="bento-image image-shell"><img src="./assets/screens/workspaces-tr.webp" data-alt="bentoLocalAlt" alt="Elçi yerel çalışma alanı ve yedekleme ayarları." loading="lazy"></div></article>
+        </div>
+      </div>
+    </section>
+    <section class="gallery wrap" id="demo" aria-labelledby="gallery-title">
+        <div class="eyebrow mono">
+            <span data-text="gallery">Ürün turu</span>
+        </div>
+        <div class="section-head">
+            <h2 id="gallery-title">
+                <span data-text="galleryTitle">Elçi, iş başında.</span>
+            </h2>
+            <p>
+                <span data-text="galleryIntro">Örnek bir teslimatı sorgula ve dönen yanıtı burada incele.</span>
+            </p>
+        </div>
+        <div class="live-demo" id="legacy-live-demo">
+  <div class="demo-head"><div><span class="mono demo-kicker" data-text="sandboxLabel">CANLI DEMO · SANDBOX</span><h3 data-text="sandboxTitle">Bir teslimatı sorgula.</h3></div>
+  <button class="button yellow demo-start" type="button" data-text="sandboxReset">Demoyu sıfırla</button></div>
+  <p class="demo-help" data-text="sandboxHelp">Gönder’e bas, JSON yanıtını incele ve Test Sonuçları sekmesini aç. Örnek API tarayıcında çalışır; değişiklikler bu demoda kalır.</p>
+  <p class="demo-status" role="status" hidden></p>
+  <div class="demo-stage" hidden></div>
+</div>
+    </section>
+    <section class="downloads wrap" id="indir" aria-labelledby="downloads-title">
+        <div class="eyebrow mono"><span data-text="downloadNav">İndir</span></div>
+        <div class="section-head">
+            <h2 id="downloads-title" data-text="downloadTitle">Elçi’yi indir.</h2>
+            <p data-text="downloadIntro">İşletim sistemine uygun kurulum dosyasını son kararlı sürümden indir.</p>
+        </div>
+        <p id="legacy-release-status" role="status" hidden></p>
+        <ul class="release-files" id="release-files" hidden></ul>
+        <a class="release-link" href="https://github.com/senocak/elci-webpage/releases/latest"><span data-text="latestRelease">GitHub’da son sürümü aç</span> ↗</a>
+    </section>
+    <section class="outro" id="start">
+        <div class="wrap outro-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 class="lucide lucide-arrow-down-right outro-arrow" aria-hidden="true">
+                <path d="m7 7 10 10">
+                </path>
+                <path d="M17 7v10H7">
+                </path>
+            </svg>
+            <div class="outro-copy"><p class="eyebrow mono"><span data-text="platforms">Web ve masaüstü</span></p><h2><span data-text="start">İlk isteğin hazır mı?</span></h2><p data-text="finalIntro">Hesap açmadan başla. Kendi alanında, kendi kurallarınla.</p></div>
+            <div class="install-command"><span class="mono install-prompt">$</span><code>git clone https://github.com/senocak/elci-webpage.git</code><button type="button" class="copy-command"><span data-text="copyCommand">Komutu kopyala</span></button><span class="copy-feedback" role="status" aria-live="polite"></span></div>
+            <div class="platform-downloads" id="legacy-platform-downloads" data-label="platformDownloads" aria-label="Platform indirmeleri"></div>
+        </div>
+    </section>
+</main>
+<footer class="foot wrap" hidden>
+    <a class="brand" href="#main" aria-label="Elçi ana sayfası" data-label="brand">
+        <svg role="img" aria-label="elçi" viewBox="0 0 260 78" fill="none">
+            <image href="./assets/emblem.svg" width="140" height="78">
+            </image>
+            <g transform="translate(54 0)">
+                <path fill-rule="evenodd"
+                      d="M127 40C127 29.5 119.5 22.5 109 22.5C98.2 22.5 90.5 30.2 90.5 41C90.5 51.8 98.4 59.5 109.5 59.5C116 59.5 121.4 57.1 124.8 53.6C126.2 52.2 126 50 124.3 48.8C122.9 47.7 121 47.9 119.3 49.3C116.7 51.4 113.4 52.6 109.5 52.6C103.5 52.6 99.6 49 99.1 43.8H123.9C125.8 43.8 127 42.4 127 40ZM99.1 37.6C99.8 32.4 103.7 29.1 109 29.1C114.3 29.1 118.1 32.4 118.6 37.6H99.1Z"
+                      fill="currentColor">
+                </path>
+                <rect x="133" y="9.5" width="9.8" height="49.5" rx="4.9" fill="currentColor">
+                </rect>
+                <path d="M180.5 32.2C182 30.8 182 28.4 180.3 27C176.7 23.9 172.1 22.3 166.6 22.3C155.8 22.3 148.2 30.1 148.2 41C148.2 51.4 155.1 59 165.2 59.7L164 63.3C166.6 63.1 168.8 64.3 168.8 66.4C168.8 68.5 166.6 70 163.1 70C160.9 70 159.3 69.3 158.1 68.3C156.9 67.4 155.2 67.6 154.3 68.8C153.3 70 153.6 71.7 155 72.6C157.1 74.3 160 75.2 163.6 75.2C170 75.2 174.5 71.6 174.5 66.6C174.5 63.1 172.4 60.4 169 59.6C173.6 59 177.4 57.3 180.3 54.7C182 53.3 182 50.9 180.5 49.4C179.1 48 176.9 48 175.3 49.4C172.9 51.6 170 52.8 166.6 52.8C160.6 52.8 156.8 48 156.8 41C156.8 34 160.6 29.2 166.6 29.2C170 29.2 172.9 30.4 175.3 32.5C176.9 33.9 179.1 33.7 180.5 32.2Z"
+                      fill="currentColor">
+                </path>
+                <rect x="187.5" y="23.2" width="10.2" height="35.8" rx="5.1" fill="var(--brand-sky)">
+                </rect>
+                <path d="M187.2 8.2C186.1 7.2 187.3 5.5 188.7 6.2L198.6 11.4C199.9 12.1 199.9 13.9 198.6 14.6L188.7 19.8C187.3 20.5 186.1 18.8 187.2 17.8L191.3 13.8C191.8 13.4 191.8 12.6 191.3 12.2L187.2 8.2Z"
+                      fill="var(--elci-yellow)">
+                </path>
+            </g>
+        </svg>
+    </a>
+    <span>
+<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true">
+<path d="M20 6 9 17l-5-5">
+</path>
+</svg> <span data-text="openSource">Açık kaynak</span>
+</span>
+    <a href="#indir">
+        <span data-text="download">Masaüstü sürümleri</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             class="lucide lucide-arrow-up-right" aria-hidden="true">
+            <path d="M7 7h10v10">
+            </path>
+            <path d="M7 17 17 7">
+            </path>
+        </svg>
+    </a>
+    <a href="https://github.com/senocak/elci-webpage">GitHub
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             class="lucide lucide-arrow-up-right" aria-hidden="true">
+            <path d="M7 7h10v10">
+            </path>
+            <path d="M7 17 17 7">
+            </path>
+        </svg>
+    </a>
+</footer>
+<dialog class="viewer" aria-labelledby="viewer-title" hidden>
+    <div>
+        <div class="viewer-bar">
+            <strong id="viewer-title">
+                <span data-text="request">İstek ve yanıt</span>
+            </strong>
+            <button aria-label="Önceki ekran" data-label="previous">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     class="lucide lucide-chevron-left" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6">
+                    </path>
+                </svg>
+            </button>
+            <button aria-label="Sonraki ekran" data-label="next">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     class="lucide lucide-chevron-right" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6">
+                    </path>
+                </svg>
+            </button>
+            <button aria-label="Görseli kapat" data-label="close">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     class="lucide lucide-x" aria-hidden="true">
+                    <path d="M18 6 6 18">
+                    </path>
+                    <path d="m6 6 12 12">
+                    </path>
+                </svg>
+            </button>
+        </div>
+        <img width="1232" height="770"
+             alt="Elçi’de teslimat koleksiyonu, GET isteği ve teslim edildi durumunu içeren JSON yanıtı."
+             src="./assets/screens/request-tr.webp">
+    </div>
+</dialog>
+</template>
+</body>
+</html>
