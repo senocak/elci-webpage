@@ -51,6 +51,19 @@ python3 -m http.server 5174 --bind 127.0.0.1
 
 Then open `http://localhost:5174/`. Select **Try the demo** to open the live demo on the page; no separate application server is needed.
 
+### Run with Docker
+
+For the first run, build the image and start the container from the `elci-webpage` directory:
+
+```sh
+docker build -t elci-webpage:local .
+docker run -d --name elci-webpage -p 127.0.0.1:5175:80 elci-webpage:local
+```
+
+Open the [landing page](http://localhost:5175/) or the [interactive demo](http://localhost:5175/elci-demo.html).
+
+Once the container exists, use `docker stop elci-webpage` to stop it and `docker start elci-webpage` to start it again.
+
 ### About the demo
 
 The demo uses real Elçi client components and styles. The `Dispatch API` collection includes examples for querying, listing, creating, updating, and deleting deliveries; sending requests and running response tests work. Responses from `https://dispatch.example/v1/deliveries` are generated from local sample data, and no requests are sent to external services. Requests, environments, and history are kept in temporary memory; **Reset demo** starts a clean session.

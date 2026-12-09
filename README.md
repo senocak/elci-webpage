@@ -51,6 +51,19 @@ python3 -m http.server 5174 --bind 127.0.0.1
 
 Ardından `http://localhost:5174/` adresini açın. **Demoyu Dene**, sayfadaki canlı demo bölümünü açar; ayrı bir uygulama sunucusu gerekmez.
 
+### Docker ile çalıştırma
+
+İlk kurulumda `elci-webpage` dizininde imajı oluşturun ve konteyneri başlatın:
+
+```sh
+docker build -t elci-webpage:local .
+docker run -d --name elci-webpage -p 127.0.0.1:5175:80 elci-webpage:local
+```
+
+[Ana sayfayı](http://localhost:5175/) veya [etkileşimli demoyu](http://localhost:5175/elci-demo.html) açın.
+
+Konteyneri bir kez oluşturduktan sonra durdurmak için `docker stop elci-webpage`, tekrar başlatmak için `docker start elci-webpage` kullanın.
+
 ### Demo hakkında
 
 Demo, Elçi istemcisinin gerçek bileşenlerini ve stillerini kullanır. `Dispatch API` koleksiyonunda teslimat sorgulama, listeleme, oluşturma, güncelleme ve silme örnekleri bulunur; istek gönderme ve yanıt testleri çalışır. `https://dispatch.example/v1/deliveries` yanıtları yerel örnek verilerden üretilir, harici servislere istek gönderilmez. İstekler, ortamlar ve geçmiş geçici bellekte tutulur; **Demoyu sıfırla** temiz bir oturum açar.
