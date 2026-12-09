@@ -1,0 +1,24 @@
+demo-src/session.js
+  s_431ae79a49f4dd::t_b526be7ff8d880 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c13feea27f79be269e66dbaedb30ad538faebf05",
+  "prompts": {},
+  "humans": {
+    "h_ffee67f75c10e5": {
+      "author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  },
+  "sessions": {
+    "s_431ae79a49f4dd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25cb0-8106-77f0-85d0-1c738d53a93b",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  }
+}
