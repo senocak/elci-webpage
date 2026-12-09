@@ -1,0 +1,23 @@
+Dockerfile
+  s_431ae79a49f4dd::t_b87e201faa90da 1-6
+README.en.md
+  s_431ae79a49f4dd::t_b87e201faa90da 54-66
+README.md
+  s_431ae79a49f4dd::t_b87e201faa90da 54-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "396cd9b17957278b4846db6e328664ac189824ef",
+  "prompts": {},
+  "sessions": {
+    "s_431ae79a49f4dd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25cb0-8106-77f0-85d0-1c738d53a93b",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "TURKCELL\\TCASENOCAK <anil.senocak@turkcell.com.tr>"
+    }
+  }
+}
